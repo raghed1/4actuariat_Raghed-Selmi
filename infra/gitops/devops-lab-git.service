@@ -1,0 +1,17 @@
+[Unit]
+Description=Read-only Git source for the classroom Argo CD lab
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=vagrant
+ExecStart=/usr/bin/git daemon --reuseaddr --listen=10.0.2.15 --port=19419 --init-timeout=10 --timeout=60 --disable=receive-pack --forbid-override=receive-pack --strict-paths --base-path=/home/vagrant/devops-kubernetes-lab/gitops/http /home/vagrant/devops-kubernetes-lab/gitops/http/gestion-projets.git
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

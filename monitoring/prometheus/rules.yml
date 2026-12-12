@@ -1,0 +1,34 @@
+groups:
+  - name: backend
+    rules:
+      - alert: BackendMetricsUnavailable
+        expr: up{job="backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the project API"
+          description: "Check the Spring container and its internal management port 8082."
+
+      - alert: BackendHighErrorRate
+        expr: |
+          (sum(rate(http_server_requests_seconds_count{job="backend",status=~"5.."}[5m])) or vector(0))
+            / sum(rate(http_server_requests_seconds_count{job="backend"}[5m])) > 0.05
+          and sum(increase(http_server_requests_seconds_count{job="backend"}[5m])) >= 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of backend requests return HTTP 5xx"
+          description: "Check the recent deployment, application logs and database connection."
+
+      - alert: BackendHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="backend"}[5m]))) > 0.5
+          and sum(increase(http_server_requests_seconds_count{job="backend"}[5m])) >= 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Backend p95 request latency exceeds 500 ms"
+          description: "Compare request load, recent deployment and database response times."

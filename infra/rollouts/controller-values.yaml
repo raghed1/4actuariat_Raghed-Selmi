@@ -1,0 +1,10 @@
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 192Mi
+dashboard:
+  enabled: false

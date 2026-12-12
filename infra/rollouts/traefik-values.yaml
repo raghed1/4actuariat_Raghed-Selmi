@@ -1,0 +1,25 @@
+ingressClass:
+  enabled: false
+ingressRoute:
+  dashboard:
+    enabled: false
+providers:
+  kubernetesIngress:
+    enabled: false
+  kubernetesCRD:
+    namespaces: [gestion-projets-release]
+service:
+  spec:
+    type: ClusterIP
+metrics:
+  prometheus:
+    addServicesLabels: true
+    buckets: '0.05,0.1,0.25,0.5,0.75,1,2,5'
+    service:
+      enabled: true
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 160Mi

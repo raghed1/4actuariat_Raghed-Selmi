@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gestion-projets
+version: 0.1.0
+type: application
+description: Spring Boot, Angular and MySQL for Gestion des Projets

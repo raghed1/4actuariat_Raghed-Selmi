@@ -1,0 +1,69 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="backend",instance="backend:8082"}'
+        values: '1 0+0x8'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: BackendMetricsUnavailable
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: BackendMetricsUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: backend
+              instance: backend:8082
+              severity: critical
+            exp_annotations:
+              summary: "Prometheus cannot scrape the project API"
+              description: "Check the Spring container and its internal management port 8082."
+
+  - interval: 15s
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="backend",status="200"}'
+        values: '0+18x28'
+      - series: 'http_server_requests_seconds_count{job="backend",status="500"}'
+        values: '0+2x28'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: BackendHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "More than 5% of backend requests return HTTP 5xx"
+              description: "Check the recent deployment, application logs and database connection."
+
+  - interval: 15s
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="backend",status="500"}'
+        values: '0 1+0x28'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: BackendHighErrorRate
+        exp_alerts: []
+
+  - interval: 15s
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="backend",status="200"}'
+        values: '0+20x28'
+      - series: 'http_server_requests_seconds_bucket{job="backend",le="0.5"}'
+        values: '0+10x28'
+      - series: 'http_server_requests_seconds_bucket{job="backend",le="1"}'
+        values: '0+20x28'
+      - series: 'http_server_requests_seconds_bucket{job="backend",le="+Inf"}'
+        values: '0+20x28'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: BackendHighLatency
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Backend p95 request latency exceeds 500 ms"
+              description: "Compare request load, recent deployment and database response times."

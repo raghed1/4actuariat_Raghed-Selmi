@@ -1,0 +1,41 @@
+---
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: kyverno
+  namespace: kube-system
+spec:
+  repo: https://kyverno.github.io/kyverno/
+  chart: kyverno
+  version: '3.10.0'
+  targetNamespace: kyverno
+  createNamespace: true
+  timeout: 12m
+  failurePolicy: abort
+  valuesContent: |
+    features:
+      admissionReports:
+        enabled: false
+      controllerRuntimeMetrics:
+        bindAddress: '127.0.0.1:18080'
+    admissionController:
+      replicas: 1
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      updateStrategy:
+        type: Recreate
+        rollingUpdate: null
+      startupProbe:
+        timeoutSeconds: 5
+        failureThreshold: 35
+      livenessProbe:
+        timeoutSeconds: 12
+        failureThreshold: 4
+    backgroundController:
+      enabled: false
+    cleanupController:
+      enabled: false
+    reportsController:
+      enabled: false
+    reportsServer:
+      enabled: false

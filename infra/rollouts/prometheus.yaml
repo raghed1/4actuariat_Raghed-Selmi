@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rollout-prometheus
+  namespace: rollout-system
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+      scrape_timeout: 3s
+      evaluation_interval: 5s
+    rule_files: [/etc/rollout-prometheus/canary-rules.yml]
+    scrape_configs:
+      - job_name: canary-traefik
+        static_configs:
+          - targets: [canary-traefik-metrics.rollout-system.svc:9100]
+      - job_name: k3s-backend
+        metrics_path: /actuator/prometheus
+        static_configs:
+          - targets: [gestion-projets-backend.gestion-projets-release.svc:8082]
+  canary-rules.yml: |
+    groups:
+      - name: canary-api
+        rules:
+          - record: canary_api:requests:increase30s
+            expr: sum(increase(traefik_service_requests_total{service="gestion-projets-release-canary-api-candidate-8080@kubernetescrd"}[30s])) or vector(0)
+          - record: canary_api:errors:ratio30s
+            expr: |
+              (sum(increase(traefik_service_requests_total{service="gestion-projets-release-canary-api-candidate-8080@kubernetescrd",code=~"5.."}[30s])) or vector(0))
+              / clamp_min(canary_api:requests:increase30s, 1)
+          - record: canary_api:duration:p95_30s
+            expr: |
+              histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{service="gestion-projets-release-canary-api-candidate-8080@kubernetescrd"}[30s])))
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rollout-prometheus
+  namespace: rollout-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: rollout-prometheus}
+  template:
+    metadata:
+      labels: {app: rollout-prometheus}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: prometheus
+          image: docker.io/prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+          args:
+            - --config.file=/etc/rollout-prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=2h
+          ports:
+            - {name: http, containerPort: 9090}
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            readOnlyRootFilesystem: true
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/rollout-prometheus, readOnly: true}
+            - {name: storage, mountPath: /prometheus}
+      volumes:
+        - name: config
+          configMap: {name: rollout-prometheus}
+        - name: storage
+          emptyDir: {sizeLimit: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollout-prometheus
+  namespace: rollout-system
+spec:
+  selector: {app: rollout-prometheus}
+  ports:
+    - {name: http, port: 9090, targetPort: http}

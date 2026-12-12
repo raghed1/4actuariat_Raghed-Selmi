@@ -1,0 +1,7 @@
+---
+write-kubeconfig-mode: '0600'
+disable:
+  - traefik
+  - servicelb
+kubelet-arg:
+  - fail-swap-on=false

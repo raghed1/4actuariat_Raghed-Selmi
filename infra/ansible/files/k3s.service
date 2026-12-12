@@ -1,0 +1,16 @@
+[Unit]
+Description=K3s Kubernetes Server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+Delegate=yes
+KillMode=process
+Restart=always
+RestartSec=5s
+TimeoutStartSec=5min
+ExecStart=/usr/local/bin/k3s server
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,81 @@
+---
+- name: Provision K3s on the classroom Ubuntu VM
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    k3s_version: v1.36.7+k3s1
+    k3s_sha256: 4fb5ac92de0e3a374e84120d2b4b593aa70e2b48a15a5f75fe5b609bf056122f
+  tasks:
+    - name: Verify the VM architecture
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.architecture == 'x86_64'
+
+    - name: Create the K3s configuration directory
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Install the checksummed K3s binary
+      ansible.builtin.get_url:
+        url: 'https://github.com/k3s-io/k3s/releases/download/{{ k3s_version | urlencode }}/k3s'
+        checksum: 'sha256:{{ k3s_sha256 }}'
+        dest: /usr/local/bin/k3s
+        owner: root
+        group: root
+        mode: '0755'
+      notify: Restart K3s
+
+    - name: Configure the single-node server and the VM registry
+      ansible.builtin.copy:
+        src: '{{ item }}'
+        dest: '/etc/rancher/k3s/{{ item }}'
+        owner: root
+        group: root
+        mode: '0640'
+      loop:
+        - config.yaml
+        - registries.yaml
+      notify: Restart K3s
+
+    - name: Install the K3s systemd unit
+      ansible.builtin.copy:
+        src: k3s.service
+        dest: /etc/systemd/system/k3s.service
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart K3s
+
+    - name: Apply changes before checking the node
+      ansible.builtin.meta: flush_handlers
+
+    - name: Keep K3s running at boot
+      ansible.builtin.systemd:
+        name: k3s
+        enabled: true
+        state: started
+
+    - name: Wait for the Kubernetes API
+      ansible.builtin.command: /usr/local/bin/k3s kubectl get --raw=/readyz
+      register: k3s_api
+      until: k3s_api.rc == 0
+      retries: 40
+      delay: 5
+      changed_when: false
+
+    - name: Wait for the node to be Ready
+      ansible.builtin.command: /usr/local/bin/k3s kubectl wait --for=condition=Ready nodes --all --timeout=240s
+      changed_when: false
+
+  handlers:
+    - name: Restart K3s
+      ansible.builtin.systemd:
+        name: k3s
+        daemon_reload: true
+        state: restarted

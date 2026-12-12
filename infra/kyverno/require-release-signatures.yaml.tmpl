@@ -1,0 +1,45 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: gestion-projets-release-signatures
+spec:
+  validationActions: [Deny]
+  failurePolicy: Fail
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: true
+    required: true
+  webhookConfiguration:
+    timeoutSeconds: 20
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: gestion-projets-release
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  matchImageReferences:
+    - glob: '127.0.0.1:5000/gestion-projets/*'
+  images:
+    - name: releaseImages
+      expression: >-
+        object.spec.containers.map(c, c.image) +
+        (has(object.spec.initContainers) ? object.spec.initContainers.map(c, c.image) : []) +
+        (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers.map(c, c.image) : [])
+  attestors:
+    - name: classroomKey
+      cosign:
+        key:
+          data: |
+@PUBLIC_KEY@
+        ctlog:
+          insecureIgnoreTlog: true
+  validations:
+    - expression: images.releaseImages.all(image, verifyImageSignatures(image, [attestors.classroomKey]) > 0)
+      message: Each release image must have a valid classroom Cosign signature.

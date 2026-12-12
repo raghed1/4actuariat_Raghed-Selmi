@@ -1,0 +1,12 @@
+backend:
+  image: ''
+  existingSecret: gestion-projets-database
+frontend:
+  image: ''
+mysql:
+  image: docker.io/library/mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+  namespace: gestion-projets-data
+  existingSecret: gestion-projets-mysql
+  database: project_management
+  storageClass: local-path
+  storage: 2Gi

@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: gestion-projets-lab
+  namespace: argocd
+spec:
+  sourceRepos:
+    - git://10.0.2.15:19419/gestion-projets.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: gestion-projets-release
+    - server: https://kubernetes.default.svc
+      namespace: gestion-projets-data
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ''
+      kind: ConfigMap
+    - group: ''
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: networking.k8s.io
+      kind: NetworkPolicy
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gestion-projets
+  namespace: argocd
+spec:
+  project: gestion-projets-lab
+  source:
+    repoURL: git://10.0.2.15:19419/gestion-projets.git
+    targetRevision: staging
+    path: infra/helm/gestion-projets
+    helm:
+      releaseName: gestion-projets
+      valueFiles:
+        - ../lab-values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gestion-projets-release
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 1m
+    syncOptions:
+      - ApplyOutOfSyncOnly=true

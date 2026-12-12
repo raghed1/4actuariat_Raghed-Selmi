@@ -1,0 +1,33 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: gestion-projets-release-digests
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: gestion-projets-release
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  variables:
+    - name: imagePattern
+      expression: "'^127[.]0[.]0[.]1:5000/gestion-projets/(backend|frontend)@sha256:[0-9a-f]{64}$'"
+  validations:
+    - expression: >-
+        object.spec.containers.all(c, c.image.matches(variables.imagePattern)) &&
+        (!has(object.spec.initContainers) || object.spec.initContainers.all(c, c.image.matches(variables.imagePattern))) &&
+        (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c, c.image.matches(variables.imagePattern)))
+      message: Release containers must use a backend or frontend digest from the classroom registry.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: gestion-projets-release-digests
+spec:
+  policyName: gestion-projets-release-digests
+  validationActions: [Deny]

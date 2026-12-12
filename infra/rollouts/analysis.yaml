@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: canary-volume
+  namespace: gestion-projets-release
+spec:
+  metrics:
+    - name: request-volume
+      count: 1
+      failureLimit: 0
+      inconclusiveLimit: 0
+      successCondition: len(result) == 1 && result[0] >= 20
+      failureCondition: 'false'
+      provider:
+        prometheus:
+          address: http://rollout-prometheus.rollout-system.svc:9090
+          query: canary_api:requests:increase30s or vector(0)
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: canary-quality
+  namespace: gestion-projets-release
+spec:
+  metrics:
+    - name: http-5xx-ratio
+      count: 1
+      failureLimit: 0
+      inconclusiveLimit: 0
+      successCondition: len(result) == 1 && result[0] >= 0 && result[0] <= 0.02
+      failureCondition: len(result) == 1 && result[0] > 0.02
+      provider:
+        prometheus:
+          address: http://rollout-prometheus.rollout-system.svc:9090
+          query: (canary_api:errors:ratio30s and (canary_api:requests:increase30s >= 20)) or vector(-1)
+    - name: p95-latency
+      count: 1
+      failureLimit: 0
+      inconclusiveLimit: 0
+      successCondition: len(result) == 1 && !isNaN(result[0]) && result[0] >= 0 && result[0] <= 0.75
+      failureCondition: len(result) == 1 && !isNaN(result[0]) && result[0] > 0.75
+      provider:
+        prometheus:
+          address: http://rollout-prometheus.rollout-system.svc:9090
+          query: (canary_api:duration:p95_30s and (canary_api:requests:increase30s >= 20)) or vector(-1)

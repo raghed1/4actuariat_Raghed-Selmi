@@ -1,0 +1,4 @@
+backend:
+  image: 127.0.0.1:5000/gestion-projets/backend@sha256:ead49a7456c650dfabdedacb4121c413815b1a1ec8ea1fd0dfa425ee02a9ed88
+frontend:
+  image: 127.0.0.1:5000/gestion-projets/frontend@sha256:6a431ad5e1ae6d06b3094eb123f0fa53d79026e297ccef768c014a80dd5a02e8
