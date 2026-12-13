@@ -95,6 +95,14 @@ export interface Evidence {
   benchmarks: Benchmark[];
   experiments: Experiment[];
   vm?: VmEvidence;
+  performanceComparison?: {
+    bytesBefore: number;
+    bytesAfter: number;
+    p95Before: number;
+    p95After: number;
+    targetRate: number;
+    trialsPerVariant: number;
+  };
 }
 
 export const integrationNames: Record<string, string> = {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:39:16.832134+00:00",
+  "generatedAt": "2026-12-13T21:27:09.452450+00:00",
   "checks": [
     {
       "id": "sonar-gate",
@@ -145,12 +145,12 @@
       "status": "passed",
       "source": "historical",
       "date": null,
-      "durationMs": 2494,
+      "durationMs": 2646,
       "related": null,
       "proof": [
         {
           "name": "TEST-tn.esprit.backend.controlcenter.ControlCenterControllerTest.xml",
-          "sha256": "bb33b69a8149a0f62aa40db35f57232035f555e8e9ff16fe78b0ac29e0a8a268",
+          "sha256": "2bca84334c02cd058042de1e91d7d5907e743fdaf6f5994cf47767538264ebe5",
           "excerpt": "4 test(s), 0 échec(s), 0 ignoré(s)."
         }
       ]
@@ -997,5 +997,13 @@
         ]
       }
     ]
+  },
+  "performanceComparison": {
+    "bytesBefore": 226670.1834008728,
+    "bytesAfter": 7508.0,
+    "p95Before": 76.51759249999998,
+    "p95After": 64.2766,
+    "targetRate": 20,
+    "trialsPerVariant": 2
   }
 }

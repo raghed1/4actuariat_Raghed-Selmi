@@ -153,6 +153,11 @@ def performance(catalog, root):
         data = json.loads(comparison.read_text(encoding="utf-8"))
         before, after = (data["summary"][name] for name in ("baseline", "candidate"))
         saved = 100 * (1 - after['bytesPerRequest'] / before['bytesPerRequest'])
+        catalog["performanceComparison"] = {
+            "bytesBefore": before["bytesPerRequest"], "bytesAfter": after["bytesPerRequest"],
+            "p95Before": before["p95Ms"], "p95After": after["p95Ms"], "targetRate": data["rate"],
+            "trialsPerVariant": sum(item["variant"] == "candidate" for item in data["measurements"]),
+        }
         actual = (f"Octets reçus par requête (médiane) : {before['bytesPerRequest']:.0f} → {after['bytesPerRequest']:.0f} ({saved:.1f} % en moins). "
                   f"p95 médian : {before['p95Ms']:.2f} → {after['p95Ms']:.2f} ms. "
                   f"Débit médian : {before['requestRate']:.2f} → {after['requestRate']:.2f} req/s. "

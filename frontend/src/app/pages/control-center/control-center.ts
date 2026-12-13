@@ -24,6 +24,11 @@ const SOURCES: Record<Section, string[]> = {
   delivery: ['kubernetes', 'argo'], recovery: [], operations: [],
 };
 
+const INTEGRATION_PAGES: Record<string, Section> = {
+  jenkins: 'ci', sonar: 'security', kubernetes: 'gitops', argo: 'gitops',
+  prometheus: 'monitoring', alertmanager: 'monitoring', grafana: 'monitoring',
+};
+
 @Component({
   selector: 'app-control-center',
   imports: [RouterLink, DatePipe, DecimalPipe, NgTemplateOutlet],
@@ -40,6 +45,7 @@ export class ControlCenter {
 
   readonly navigation = NAVIGATION;
   readonly sourceNames = integrationNames;
+  readonly integrationPages = INTEGRATION_PAGES;
   readonly labels: Record<string, string> = { passed: 'Réussi', failed: 'Échec', unverified: 'Non vérifié', live: 'En direct',
     unavailable: 'Indisponible', unconfigured: 'Non configuré', healthy: 'Opérationnel', critical: 'Critique',
     warning: 'À surveiller', unknown: 'Non déterminé', historical: 'Historique' };
@@ -67,6 +73,7 @@ export class ControlCenter {
   readonly verified = computed(() => this.checks().filter(item => item.source === 'historical'));
   readonly passed = computed(() => this.verified().filter(item => item.status === 'passed').length);
   readonly failed = computed(() => this.verified().filter(item => item.status === 'failed').length);
+  readonly unverified = computed(() => this.checks().filter(item => item.status === 'unverified').length);
   readonly integrations = computed(() => this.sources().map(id => this.tools()[id]).filter(Boolean));
   readonly liveCount = computed(() => this.integrations().filter(item => item.source === 'live').length);
   readonly platformHealth = computed(() => {
@@ -107,6 +114,8 @@ export class ControlCenter {
     ];
   });
   readonly benchmarks = computed(() => this.evidence()?.benchmarks ?? []);
+  readonly rateMax = computed(() => Math.max(1, ...this.benchmarks().flatMap(item => [item.target, item.rate])));
+  readonly comparison = computed(() => this.evidence()?.performanceComparison);
   readonly optimization = computed(() => this.checks().filter(item => item.id === 'k6-optimization'));
   readonly orderedBenchmarks = computed(() => [...this.benchmarks()].sort((a, b) =>
     this.sort() === 'p95' ? b.p95 - a.p95 : this.sort() === 'rate' ? b.rate - a.rate : a.target - b.target));
@@ -124,6 +133,10 @@ export class ControlCenter {
       this.evidenceRequest?.unsubscribe();
     });
     this.fetchEvidence();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const result = params.get('result');
+      this.result.set(result && ['passed', 'failed', 'unverified'].includes(result) ? result : 'all');
+    });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const next = params.get('section') ?? this.route.snapshot.data['section'] ?? 'overview';
       this.section.set(NAVIGATION.find(item => item.id === next)?.id ?? 'overview');

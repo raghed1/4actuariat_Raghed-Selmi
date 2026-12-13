@@ -1,13 +1,16 @@
 <div class="control-center">
   <header class="masthead">
     <div>
-      <a class="back-link" routerLink="/entreprises">Gestion des projets</a>
+      <a class="back-link" routerLink="/entreprises">← Gestion des projets</a>
       <h1>DevOps Control Center</h1>
       <p>Suivi des déploiements, de la sécurité et des preuves de validation.</p>
     </div>
-    @if (sources().length) {
-      <button type="button" class="btn btn-secondary refresh" (click)="refresh(); section() === 'monitoring' && loadMetric()">↻ Actualiser</button>
-    }
+    <div class="masthead-actions">
+      @if (section() === 'overview') { <a class="btn lab-link" routerLink="/devops/validation">Ouvrir le Validation Lab →</a> }
+      @if (sources().length) {
+        <button type="button" class="btn refresh" (click)="refresh(); section() === 'monitoring' && loadMetric()">↻ Actualiser</button>
+      }
+    </div>
   </header>
 
   <nav class="center-nav" aria-label="Pages du Control Center">
@@ -33,12 +36,12 @@
         <div class="summary-grid">
           <article class="summary platform-summary" [attr.data-state]="platformHealth()">
             <span class="kpi-label">État global de la plateforme</span>
-            <strong>{{ labels[platformHealth()] }}</strong>
+            <strong><i aria-hidden="true"></i>{{ labels[platformHealth()] }}</strong>
             <span>{{ liveCount() }} / {{ sources().length }} intégrations en direct</span>
           </article>
-          <a class="summary" [routerLink]="['/devops', 'validation']"><span class="kpi-label">Vérifications réussies</span><strong class="success-text">{{ evidence() ? passed() : '—' }}</strong><span>Preuves historiques</span></a>
-          <a class="summary" [routerLink]="['/devops', 'validation']"><span class="kpi-label">Vérifications en échec</span><strong class="danger-text">{{ evidence() ? failed() : '—' }}</strong><span>Preuves historiques</span></a>
-          <a class="summary" [routerLink]="['/devops', 'validation']"><span class="kpi-label">Scénarios non vérifiés</span><strong>{{ evidence() ? checks().length - verified().length : '—' }}</strong><span>Sans résultat importé</span></a>
+          <a class="summary" routerLink="/devops/validation" [queryParams]="{result: 'passed'}"><span class="kpi-label">Vérifications réussies</span><strong class="success-text">{{ evidence() ? passed() : '—' }}</strong><span>Preuves historiques</span></a>
+          <a class="summary" routerLink="/devops/validation" [queryParams]="{result: 'failed'}"><span class="kpi-label">Vérifications en échec</span><strong class="danger-text">{{ evidence() ? failed() : '—' }}</strong><span>Preuves historiques</span></a>
+          <a class="summary" routerLink="/devops/validation" [queryParams]="{result: 'unverified'}"><span class="kpi-label">Scénarios non vérifiés</span><strong>{{ evidence() ? unverified() : '—' }}</strong><span>Vérification incomplète</span></a>
         </div>
 
         <div class="overview-grid">
@@ -50,7 +53,7 @@
                 @for (item of benchmarks(); track item.id) {
                   <a [routerLink]="['/devops', 'validation', item.id]" class="compare-row">
                     <span class="compare-label">{{ item.route }} <small>{{ item.runner }}</small></span>
-                    <span class="compare-track"><i [style.width.%]="100 * item.rate / (item.target > item.rate ? item.target : item.rate)" [attr.data-state]="item.status"></i></span>
+                    <span class="compare-track" aria-hidden="true"><i [style.width.%]="100 * item.rate / rateMax()" [attr.data-state]="item.status"></i><b [style.left.%]="100 * item.target / rateMax()"></b></span>
                     <strong>{{ item.rate | number:'1.0-2' }} <small>/ {{ item.target }}</small></strong>
                   </a>
                 }
@@ -79,7 +82,7 @@
             @for (id of sources(); track id) {
               @if (tools()[id]; as tool) {
                 <article class="integration-tile">
-                  <div><strong>{{ tool.name }}</strong><span class="pill" [attr.data-state]="tool.source === 'live' ? tool.health : tool.source">{{ labels[tool.source === 'live' ? tool.health : tool.source] }}</span></div>
+                  <div><a [routerLink]="['/devops', integrationPages[id]]">{{ tool.name }}</a><span class="pill" [attr.data-state]="tool.source === 'live' ? tool.health : tool.source">{{ labels[tool.source === 'live' ? tool.health : tool.source] }}</span></div>
                   <p>{{ tool.message }}</p>
                   @if (tool.observedAt) { <small>{{ tool.observedAt | date:'HH:mm:ss' }}</small> }
                   @if (id === 'prometheus' && tool.metrics.length) {
@@ -234,6 +237,15 @@
       }
 
       @case ('delivery') {
+        @if (comparison(); as measured) {
+          <section class="panel impact-panel" aria-label="Impact de la compression JSON">
+            <header class="panel-head"><div><h3>Impact de la compression JSON</h3><p>{{ measured.trialsPerVariant }} essais par version à {{ measured.targetRate }} req/s · Résultats médians</p></div><a routerLink="/devops/validation/k6-optimization">Voir les preuves →</a></header>
+            <div class="impact-metrics">
+              <div><h4>Transfert par requête</h4><strong>{{ (1 - measured.bytesAfter / measured.bytesBefore) * 100 | number:'1.1-1' }} %</strong><p>De {{ measured.bytesBefore / 1024 | number:'1.1-1' }} à {{ measured.bytesAfter / 1024 | number:'1.1-1' }} Kio</p></div>
+              <div><h4>Latence p95</h4><strong>{{ measured.p95After | number:'1.1-1' }} ms</strong><p>{{ measured.p95Before | number:'1.1-1' }} ms avant compression</p></div>
+            </div>
+          </section>
+        }
         <section class="panel">
           <header class="panel-head"><div><h3>Résultats de référence k6</h3><p>Scénarios distincts selon le point d’entrée et le générateur</p></div>
             <label class="range">Trier par<select [value]="sort()" (change)="sort.set($any($event.target).value)"><option value="target">Débit cible</option><option value="p95">Latence p95</option><option value="rate">Débit réel</option></select></label></header>

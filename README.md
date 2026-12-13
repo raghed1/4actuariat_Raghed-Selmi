@@ -1,5 +1,9 @@
 # DevOps-AppGestionDesProjets
 
+Le [guide du projet](docs/project-guide.md) couvre le lancement, l’architecture
+et l’état des vérifications. Le [guide des scénarios](docs/test-scenarios.md)
+détaille les commandes, les résultats attendus et les preuves à conserver.
+
 Ce dépôt contient un projet **Spring Boot** (backend) et **Angular** (frontend) utilisé dans le cadre du module **DevOps**.  
 Il sert de support pratique pour mettre en œuvre un pipeline Jenkins basé sur l'intégration continue (CI) et la livraison continue (CD).
 
@@ -218,9 +222,9 @@ Sur la VM de TP, le job peut définir le paramètre texte `CI_AGENT_LABEL` avec
 la valeur `built-in` pour utiliser l’exécuteur existant.
 
 Le pipeline exécute Maven et les tests Spring/MySQL, puis les tests et la
-compilation Angular. SonarQube analyse le backend, importe la couverture
-JaCoCo et renvoie son Quality Gate. Le lancement de Compose et la suite
-Playwright dépendent d'un Quality Gate réussi. Compose attribue un port
+compilation Angular. Jenkins lance ensuite Compose, Playwright et les contrôles
+des images. SonarQube analyse le backend, importe la couverture JaCoCo et renvoie
+son Quality Gate avant la publication éventuelle. Compose attribue un port
 local et Jenkins supprime les ressources de test après l’exécution.
 Jenkins conserve le JAR, la couverture XML, les résultats JUnit et les
 traces Playwright en cas d’échec.
@@ -271,7 +275,7 @@ sh infra/kyverno/install-lab-policy.sh /chemin/vers/preuve-9/cosign.pub
 sudo k3s kubectl wait --for=jsonpath='{.status.conditionStatus.ready}'=true imagevalidatingpolicy/gestion-projets-release-signatures --timeout=90s
 ```
 
-Les règles s’appliquent à `gestion-projets-release`. Kubernetes exige un
+Les règles s’appliquent à `gestion-projets-release` et `gestion-projets-demo`. Kubernetes exige un
 digest issu des dépôts backend et frontend du registre local, puis Kyverno
 vérifie les signatures Cosign avec la clé publique de la VM. Le script de
 test utilise l’admission côté serveur et vérifie les refus pour un tag, un
