@@ -17,8 +17,10 @@ spec:
       enabled: false
   matchConstraints:
     namespaceSelector:
-      matchLabels:
-        kubernetes.io/metadata.name: gestion-projets-release
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [gestion-projets-release, gestion-projets-demo]
     resourceRules:
       - apiGroups: ['']
         apiVersions: [v1]

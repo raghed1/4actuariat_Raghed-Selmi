@@ -1,0 +1,13 @@
+route:
+  receiver: incident-reports
+  group_by: [alertname, instance]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 4h
+
+receivers:
+  - name: incident-reports
+    webhook_configs:
+      - url: http://alert-explainer:8080/alerts
+        send_resolved: true
+        timeout: 25s

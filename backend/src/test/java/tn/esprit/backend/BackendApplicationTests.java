@@ -57,5 +57,24 @@ class BackendApplicationTests {
         assertThat(loaded).isEqualTo(new Company(created.id(), company.nom(), company.adresse()));
     }
 
+    @Test
+    void listsUpdatesAndDeletesCompanyThroughHttpAndMySql() {
+        RestClient client = RestClient.create("http://127.0.0.1:" + port);
+        Company created = client.post().uri("/entreprise/add")
+                .body(new Company(null, "Entreprise cycle de vie", "Tunis"))
+                .retrieve().body(Company.class);
+        assertThat(created).isNotNull();
+        Company updated = new Company(created.id(), "Entreprise modifiée", "Sfax");
+        try {
+            assertThat(client.put().uri("/entreprise/update").body(updated).retrieve().body(Company.class))
+                    .isEqualTo(updated);
+            assertThat(client.get().uri("/entreprise/all").retrieve().body(Company[].class)).contains(updated);
+        } finally {
+            client.delete().uri("/entreprise/delete/{id}", created.id()).retrieve().toBodilessEntity();
+        }
+        assertThat(client.get().uri("/entreprise/all").retrieve().body(Company[].class))
+                .noneMatch(company -> company.id().equals(created.id()));
+    }
+
     private record Company(Long id, String nom, String adresse) {}
 }

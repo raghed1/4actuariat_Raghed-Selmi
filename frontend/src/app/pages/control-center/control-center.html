@@ -1,0 +1,331 @@
+<div class="control-center">
+  <header class="masthead">
+    <div>
+      <a class="back-link" routerLink="/entreprises">Gestion des projets</a>
+      <h1>DevOps Control Center</h1>
+      <p>Suivi des déploiements, de la sécurité et des preuves de validation.</p>
+    </div>
+    @if (sources().length) {
+      <button type="button" class="btn btn-secondary refresh" (click)="refresh(); section() === 'monitoring' && loadMetric()">↻ Actualiser</button>
+    }
+  </header>
+
+  <nav class="center-nav" aria-label="Pages du Control Center">
+    @for (item of navigation; track item.id) {
+      <a [routerLink]="item.id === 'overview' ? ['/devops'] : ['/devops', item.id]"
+         [class.selected]="section() === item.id" [attr.aria-current]="section() === item.id ? 'page' : null">{{ item.label }}</a>
+    }
+  </nav>
+
+  <section class="workspace" aria-label="DevOps Control Center">
+    <header class="section-heading">
+      <div><h2>{{ current().label }}</h2><p>{{ current().hint }}</p></div>
+      @if (evidence(); as catalog) {
+        <span class="muted evidence-date">Catalogue du {{ catalog.generatedAt | date:'dd/MM/yyyy' }}</span>
+      }
+    </header>
+    @if (evidenceFailed()) {
+      <div class="notice" role="status">Le catalogue de preuves est indisponible. <button class="text-button" (click)="fetchEvidence()">Réessayer</button></div>
+    }
+
+    @switch (section()) {
+      @case ('overview') {
+        <div class="summary-grid">
+          <article class="summary platform-summary" [attr.data-state]="platformHealth()">
+            <span class="kpi-label">État global de la plateforme</span>
+            <strong>{{ labels[platformHealth()] }}</strong>
+            <span>{{ liveCount() }} / {{ sources().length }} intégrations en direct</span>
+          </article>
+          <a class="summary" [routerLink]="['/devops', 'validation']"><span class="kpi-label">Vérifications réussies</span><strong class="success-text">{{ evidence() ? passed() : '—' }}</strong><span>Preuves historiques</span></a>
+          <a class="summary" [routerLink]="['/devops', 'validation']"><span class="kpi-label">Vérifications en échec</span><strong class="danger-text">{{ evidence() ? failed() : '—' }}</strong><span>Preuves historiques</span></a>
+          <a class="summary" [routerLink]="['/devops', 'validation']"><span class="kpi-label">Scénarios non vérifiés</span><strong>{{ evidence() ? checks().length - verified().length : '—' }}</strong><span>Sans résultat importé</span></a>
+        </div>
+
+        <div class="overview-grid">
+          <section class="panel">
+            <header class="panel-head"><div><h3>Performance de référence</h3><p>Débit mesuré et débit cible des scénarios k6</p></div><a routerLink="/devops/delivery">Voir les détails →</a></header>
+            @if (benchmarks().length) {
+              <div class="compare-legend"><span><i></i> Débit mesuré</span><span><i></i> Débit cible</span></div>
+              <div class="compare-chart">
+                @for (item of benchmarks(); track item.id) {
+                  <a [routerLink]="['/devops', 'validation', item.id]" class="compare-row">
+                    <span class="compare-label">{{ item.route }} <small>{{ item.runner }}</small></span>
+                    <span class="compare-track"><i [style.width.%]="100 * item.rate / (item.target > item.rate ? item.target : item.rate)" [attr.data-state]="item.status"></i></span>
+                    <strong>{{ item.rate | number:'1.0-2' }} <small>/ {{ item.target }}</small></strong>
+                  </a>
+                }
+              </div>
+            } @else { <p class="empty-state">Aucune mesure k6 importée.</p> }
+          </section>
+          <section class="panel">
+            <header class="panel-head"><div><h3>Validations récentes</h3><p>Exécutions avec date confirmée</p></div><a routerLink="/devops/validation">Ouvrir le lab →</a></header>
+            @if (recent().length) {
+              <div class="timeline">
+                @for (item of recent(); track item.id) {
+                  <a class="timeline-item" [routerLink]="['/devops', 'validation', item.id]">
+                    <i class="timeline-dot" [attr.data-state]="item.status"></i>
+                    <span><strong>{{ item.title }}</strong><small>{{ item.date | date:'dd/MM HH:mm' }} · {{ item.category }}</small></span>
+                    <span class="pill" [attr.data-state]="item.status">{{ labels[item.status] }}</span>
+                  </a>
+                }
+              </div>
+            } @else { <p class="empty-state">Aucune validation datée.</p> }
+          </section>
+        </div>
+
+        <section class="panel">
+          <header class="panel-head"><div><h3>Intégrations</h3><p>État observé lors de la dernière lecture</p></div></header>
+          <div class="integration-grid">
+            @for (id of sources(); track id) {
+              @if (tools()[id]; as tool) {
+                <article class="integration-tile">
+                  <div><strong>{{ tool.name }}</strong><span class="pill" [attr.data-state]="tool.source === 'live' ? tool.health : tool.source">{{ labels[tool.source === 'live' ? tool.health : tool.source] }}</span></div>
+                  <p>{{ tool.message }}</p>
+                  @if (tool.observedAt) { <small>{{ tool.observedAt | date:'HH:mm:ss' }}</small> }
+                  @if (id === 'prometheus' && tool.metrics.length) {
+                    <p>@for (metric of tool.metrics; track metric.id) {
+                      @if ((metric.id === 'requests' || metric.id === 'errors') && metric.value !== null) {
+                        <span>{{ metric.value | number:'1.0-2' }} {{ metric.unit }} {{ metric.id === 'errors' ? '5xx' : 'HTTP' }}<br></span>
+                      }
+                    }</p>
+                  }
+                </article>
+              } @else { <article class="integration-tile"><strong>{{ sourceNames[id] }}</strong><p>Lecture en cours…</p></article> }
+            }
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel-head"><div><h3>Qualité et sécurité livrées</h3><p>Derniers rapports archivés et vérifications d’intégrité</p></div><a routerLink="/devops/security">Détails de sécurité →</a></header>
+          @if (vm()?.builds?.[0]; as archived) {
+            <p class="tool-table">Dernier build archivé <a [routerLink]="['/devops', 'ci', archived.number]">#{{ archived.number }}</a> · {{ archived.result }}</p>
+          }
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Qualité du code', 'Vulnérabilités', 'SBOM et signatures', 'Politiques Kyverno') }" />
+        </section>
+        <section class="panel">
+          <header class="panel-head"><div><h3>Derniers déploiements</h3><p>Argo CD et preuves de déploiement conservées</p></div><a routerLink="/devops/gitops">Voir Kubernetes & GitOps →</a></header>
+          @if (deployments(); as previous) {
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Déployé à</th><th>Révision</th><th>ID</th><th>Source</th></tr></thead>
+              <tbody>@for (row of previous.table.rows.slice(-4).reverse(); track row[2]) {
+                <tr><td>{{ row[0] }}</td><td><code>{{ row[1] }}</code></td><td>{{ row[2] }}</td><td>{{ previous.live ? 'En direct' : 'Historique' }}</td></tr>
+              }</tbody></table></div>
+          } @else { <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Déploiement Kubernetes', 'Argo CD') }" /> }
+        </section>
+      }
+
+      @case ('validation') {
+        @if (id()) {
+          <a class="back-link" routerLink="/devops/validation">← Toutes les validations</a>
+          @if (detail(); as item) {
+            <section class="panel detail">
+              <header class="panel-head"><div><p>{{ item.category }}</p><h3>{{ item.title }}</h3></div><span class="pill" [attr.data-state]="item.status">{{ labels[item.status] }}</span></header>
+              <dl class="facts">
+                <div><dt>Source</dt><dd>{{ labels[item.source] }}</dd></div>
+                <div><dt>Exécution</dt><dd>{{ item.date ? (item.date | date:'dd/MM/yyyy HH:mm:ss') : 'Date non documentée' }}</dd></div>
+                <div><dt>Durée</dt><dd>{{ item.durationMs === null ? 'Non documentée' : ((item.durationMs / 1000 | number:'1.0-3') + ' s') }}</dd></div>
+                <div><dt>Build ou déploiement</dt><dd>{{ item.related ?? 'Non documenté' }}</dd></div>
+              </dl>
+              <div class="result-block"><h4>Objectif</h4><p>{{ item.objective }}</p></div>
+              <div class="result-block"><h4>Résultat attendu</h4><p>{{ item.expected }}</p></div>
+              <div class="result-block"><h4>Résultat observé</h4><p>{{ item.actual ?? 'Aucun résultat vérifiable dans le catalogue.' }}</p></div>
+              <div class="result-block"><h4>Preuves et journaux</h4>
+                @for (proof of item.proof; track proof.name + proof.sha256) {
+                  <details class="proof"><summary>{{ proof.name }}</summary><p>SHA-256 <code>{{ proof.sha256 }}</code></p><pre>{{ proof.excerpt }}</pre></details>
+                } @empty { <p>Aucune preuve importée.</p> }
+              </div>
+            </section>
+          } @else if (evidence()) { <p class="empty-state">Validation introuvable dans ce catalogue.</p> }
+        } @else {
+          <section class="panel">
+            <header class="panel-head"><div><h3>Catalogue des validations</h3><p>{{ visibleChecks().length }} / {{ checks().length }} scénarios</p></div></header>
+            <div class="filters">
+              <label>Rechercher<input type="search" placeholder="Test, catégorie ou build" [value]="query()" (input)="query.set($any($event.target).value)"></label>
+              <label>Catégorie<select [value]="category()" (change)="category.set($any($event.target).value)"><option value="all">Toutes</option>@for (item of categories(); track item) { <option [value]="item">{{ item }}</option> }</select></label>
+              <label>Résultat<select [value]="result()" (change)="result.set($any($event.target).value)"><option value="all">Tous</option><option value="passed">Réussi</option><option value="failed">Échec</option><option value="unverified">Non vérifié</option></select></label>
+            </div>
+            <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: visibleChecks() }" />
+          </section>
+        }
+      }
+
+      @case ('ci') {
+        @if (id()) {
+          <a class="back-link" routerLink="/devops/ci">← Historique Jenkins</a>
+          @if (build(); as run) { <ng-container [ngTemplateOutlet]="toolPanel" [ngTemplateOutletContext]="{ $implicit: run }" /> }
+          @else { <p class="empty-state">Lecture du build…</p> }
+          @if (archivedBuild(); as archived) {
+            <section class="panel">
+              <header class="panel-head"><div><h3>Jenkins #{{ archived.number }} · {{ archived.result }}</h3><p>{{ archived.date | date:'dd/MM/yyyy HH:mm' }}</p></div><span class="pill">Historique</span></header>
+              <dl class="facts"><div><dt>Durée</dt><dd>{{ archived.durationMs === null ? '—' : ((archived.durationMs / 1000 | number:'1.0-1') + ' s') }}</dd></div>
+                @for (junit of archived.junit; track $index) {
+                  <div><dt>Tests JUnit publiés</dt><dd>{{ junit.totalCount ?? '—' }} tests · {{ junit.failCount ?? '—' }} échecs</dd></div>
+                }</dl>
+            </section>
+            @if (archived.number === vm()?.security?.build) {
+              <ng-container [ngTemplateOutlet]="historyPanels" [ngTemplateOutletContext]="{ $implicit: archivedSecurity(), heading: 'Sécurité du build archivé' }" />
+            }
+          }
+        } @else {
+          @if (tools()['jenkins']; as jenkins) {
+            <section class="panel"><header class="panel-head"><div><h3>Jenkins</h3><p>{{ jenkins.message }}</p></div><span class="pill" [attr.data-state]="jenkins.source">{{ labels[jenkins.source] }}</span></header>
+              @for (table of jenkins.tables; track table.title) {
+                <div class="table-scroll"><table class="data-table"><thead><tr>@for (column of table.columns; track column) { <th scope="col">{{ column }}</th> }</tr></thead>
+                  <tbody>@for (row of table.rows; track row[0]) { <tr><td><a [routerLink]="['/devops', 'ci', row[0]]">#{{ row[0] }}</a></td>@for (cell of row.slice(1); track $index) { <td>{{ cell }}</td> }</tr> }</tbody></table></div>
+              }
+            </section>
+          }
+          @if (tools()['sonar']; as sonar) { <ng-container [ngTemplateOutlet]="toolPanel" [ngTemplateOutletContext]="{ $implicit: sonar }" /> }
+          @if (integrations().length < sources().length) { <p class="empty-state" role="status">Lecture des intégrations…</p> }
+          @if (vm(); as snapshot) {
+            <section class="panel"><header class="panel-head"><div><h3>Exécutions Jenkins archivées</h3><p>Extraction VM du {{ snapshot.collectedAt | date:'dd/MM/yyyy HH:mm' }}</p></div><span class="pill">Historique</span></header>
+              <div class="table-scroll"><table class="data-table"><thead><tr><th>Build</th><th>Résultat</th><th>Démarré</th><th>Durée</th></tr></thead>
+                <tbody>@for (row of snapshot.builds; track row.number) { <tr><td><a [routerLink]="['/devops', 'ci', row.number]">#{{ row.number }}</a></td><td>{{ row.result }}</td><td>{{ row.date | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ row.durationMs === null ? '—' : ((row.durationMs / 1000 | number:'1.0-1') + ' s') }}</td></tr> }</tbody></table></div>
+            </section>
+          }
+          <section class="panel"><header class="panel-head"><div><h3>Vérifications CI et qualité</h3><p>Preuves importées et contrôles en attente de preuves</p></div></header>
+            <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Backend et frontend', 'End-to-end', 'Qualité du code') }" /></section>
+        }
+      }
+
+      @case ('security') {
+        <ng-container [ngTemplateOutlet]="livePanels" />
+        @if (securityBuild(); as published) { <ng-container [ngTemplateOutlet]="toolPanel" [ngTemplateOutletContext]="{ $implicit: published }" /> }
+        @if (vm(); as snapshot) {
+          <ng-container [ngTemplateOutlet]="historyPanels" [ngTemplateOutletContext]="{ $implicit: archivedSecurity(), heading: 'Sécurité archivée · Jenkins #' + snapshot.security.build }" />
+        }
+        <section class="panel"><header class="panel-head"><div><h3>Preuves DevSecOps</h3><p>Vérification de signatures, admission et analyses publiées</p></div><a routerLink="/devops/ci">Inspecter un build →</a></header>
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Qualité du code', 'Vulnérabilités', 'SBOM et signatures', 'Politiques Kyverno') }" /></section>
+      }
+
+      @case ('gitops') {
+        <ng-container [ngTemplateOutlet]="livePanels" />
+        @if (vm(); as snapshot) { <ng-container [ngTemplateOutlet]="historyPanels" [ngTemplateOutletContext]="{ $implicit: snapshot.cluster.concat(snapshot.argo), heading: 'Instantané Kubernetes et GitOps' }" /> }
+        <section class="panel"><header class="panel-head"><div><h3>Déploiement et self-healing</h3><p>Preuves de la démonstration Kubernetes et Helm</p></div></header>
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Déploiement Kubernetes', 'Argo CD') }" /></section>
+      }
+
+      @case ('monitoring') {
+        @if (tools()['prometheus']; as prom) {
+          @if (prom.metrics.length) {
+            <div class="summary-grid metrics-grid">
+              @for (metric of prom.metrics; track metric.id) {
+                <button class="summary" [class.active-metric]="metricId() === metric.id" [attr.aria-pressed]="metricId() === metric.id" (click)="metricId.set(metric.id); loadMetric()">
+                  <span class="kpi-label">{{ metric.label }}</span><strong>{{ metric.value === null ? '—' : (metric.value | number:'1.0-2') }} <small>{{ metric.unit }}</small></strong>
+                </button>
+              }
+            </div>
+            <section class="panel">
+              <header class="panel-head"><div><h3>{{ series()?.label ?? 'Historique des métriques' }}</h3><p>Échantillons collectés par Prometheus</p></div><label class="range">Période<select [value]="minutes()" (change)="minutes.set(+$any($event.target).value); loadMetric()"><option [value]="15">15 min</option><option [value]="60">1 h</option><option [value]="360">6 h</option></select></label></header>
+              @if (timeChartPoint(); as active) {
+                <p class="chart-value" aria-live="polite">{{ active.value | number:'1.0-2' }} {{ series()?.unit }} <span>· {{ active.time * 1000 | date:'HH:mm:ss' }}</span></p>
+                <div class="sample-chart" aria-label="Échantillons de la période">
+                  @for (point of series()?.history ?? []; track point.time; let index = $index) {
+                    <button type="button" [style.height.%]="point.value / timeChartMax() * 100" [class.point-selected]="point === active"
+                      [attr.aria-label]="(point.time * 1000 | date:'HH:mm:ss') + ' · ' + point.value + ' ' + series()?.unit"
+                      (mouseenter)="selectedPoint.set(index)" (focus)="selectedPoint.set(index)" (click)="selectedPoint.set(index)"></button>
+                  }
+                </div>
+              } @else { <p class="empty-state">{{ chartState() === 'loading' ? 'Lecture des échantillons…' : chartState() === 'unavailable' ? 'Historique indisponible.' : 'Aucun échantillon pour cette période.' }}</p> }
+            </section>
+          }
+        }
+        <ng-container [ngTemplateOutlet]="livePanels" />
+        <section class="panel"><header class="panel-head"><div><h3>Preuves de livraison des alertes</h3></div></header>
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Monitoring et alertes') }" /></section>
+      }
+
+      @case ('delivery') {
+        <section class="panel">
+          <header class="panel-head"><div><h3>Résultats de référence k6</h3><p>Scénarios distincts selon le point d’entrée et le générateur</p></div>
+            <label class="range">Trier par<select [value]="sort()" (change)="sort.set($any($event.target).value)"><option value="target">Débit cible</option><option value="p95">Latence p95</option><option value="rate">Débit réel</option></select></label></header>
+          @if (benchmarks().length) {
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Scénario</th><th>Réel</th><th>Latence p95</th><th>Erreurs</th><th>Itérations perdues</th><th>Seuils</th></tr></thead>
+              <tbody>@for (item of orderedBenchmarks(); track item.id) {
+                <tr><td><a [routerLink]="['/devops', 'validation', item.id]">{{ benchmarkTitle(item) }}</a></td><td>{{ item.rate }} req/s</td>
+                  <td><div class="metric-bar"><i [style.width.%]="100 * item.p95 / chartMax()"></i></div>{{ item.p95 }} ms</td>
+                  <td>{{ item.errors }} %</td><td>{{ item.dropped }}</td><td><span class="pill" [attr.data-state]="item.status">{{ labels[item.status] }}</span></td></tr>
+              }</tbody></table></div>
+          } @else { <p class="empty-state">Aucune mesure k6 importée.</p> }
+        </section>
+        <section class="panel"><header class="panel-head"><div><h3>Comparaison avant / après</h3><p>Mesures appariées sur le même backend</p></div></header>
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: optimization() }" />
+        </section>
+        <section class="panel"><header class="panel-head"><div><h3>Historique des décisions canary</h3><p>Pause, analyse et rétablissement du routage</p></div></header>
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Canary') }" /></section>
+        <ng-container [ngTemplateOutlet]="livePanels" />
+      }
+
+      @case ('recovery') {
+        <section class="panel">
+          <header class="panel-head"><div><h3>Expériences MLflow et détection</h3><p>Délai sur l’incident VM et faux épisodes sur les sondes synthétiques</p></div></header>
+          @if (evidence()?.experiments?.length) {
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Méthode</th><th>Délai de détection</th><th>Faux épisodes</th><th>Sondes normales en alerte</th><th>Run MLflow</th><th>Version candidate</th></tr></thead>
+              <tbody>@for (item of evidence()?.experiments ?? []; track item.method) {
+                <tr><td><a [routerLink]="['/devops', 'validation', item.method]">{{ item.method }}</a></td>
+                  <td>{{ item.delayMs === null ? 'Incident manqué' : ((item.delayMs / 1000 | number:'1.0-3') + ' s') }}</td>
+                  <td>{{ item.falseAlerts }} / {{ item.healthyProbes }} sondes</td><td>{{ item.falsePositivePercent === null ? '—' : (item.falsePositivePercent + ' %') }}</td><td><code>{{ item.run ?? 'Non archivé' }}</code></td><td>{{ item.version ?? '—' }}</td></tr>
+              }</tbody></table></div>
+          } @else { <p class="empty-state">Aucune expérience importée.</p> }
+        </section>
+        <section class="panel"><header class="panel-head"><div><h3>Reprise et interventions</h3><p>Résultats des exercices locaux et de la VM</p></div></header>
+          <ng-container [ngTemplateOutlet]="validationTable" [ngTemplateOutletContext]="{ $implicit: matching('Reprise des pods', 'Restauration de base', 'AIOps', 'Monitoring et alertes') }" /></section>
+      }
+
+      @case ('operations') {
+        <section class="panel"><header class="panel-head"><div><h3>Accès aux opérations</h3><p>Le Control Center est disponible en lecture seule.</p></div><span class="pill" data-state="unverified">Non activé</span></header>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Action</th><th>Contrôle requis</th></tr></thead><tbody>
+            <tr><td>Lancer un build Jenkins ou un test prédéfini</td><td>Identité et permission de lancement côté serveur</td></tr>
+            <tr><td>Lancer une mesure k6</td><td>Scénario et environnement autorisés</td></tr>
+            <tr><td>Demander une synchronisation Argo CD</td><td>Permission de déploiement et journal d’audit</td></tr>
+            <tr><td>Lancer un exercice de reprise</td><td>Permission de reprise et confirmation explicite</td></tr>
+          </tbody></table></div>
+        </section>
+      }
+    }
+  </section>
+</div>
+
+<ng-template #livePanels>
+  @for (id of sources(); track id) {
+    @if (tools()[id]; as tool) { <ng-container [ngTemplateOutlet]="toolPanel" [ngTemplateOutletContext]="{ $implicit: tool }" /> }
+    @else { <section class="panel"><header class="panel-head"><h3>{{ sourceNames[id] }}</h3><span role="status">Lecture en cours…</span></header></section> }
+  }
+</ng-template>
+
+<ng-template #toolPanel let-tool>
+  <section class="panel tool-panel">
+    <header class="panel-head"><div><h3>{{ tool.name }}</h3><p>{{ tool.message }}</p></div>
+      <span class="pill" [attr.data-state]="tool.source === 'live' ? tool.health : tool.source">{{ labels[$any(tool.source === 'live' ? tool.health : tool.source)] }}</span>
+    </header>
+    <ng-container [ngTemplateOutlet]="dataTables" [ngTemplateOutletContext]="{ $implicit: tool.tables }" />
+  </section>
+</ng-template>
+
+<ng-template #historyPanels let-tables let-heading="heading">
+  @if (tables.length) {
+    <section class="panel"><header class="panel-head"><div><h3>{{ heading }}</h3><p>Collecte VM du {{ vm()?.collectedAt | date:'dd/MM/yyyy HH:mm' }}</p></div><span class="pill">Historique</span></header>
+      <ng-container [ngTemplateOutlet]="dataTables" [ngTemplateOutletContext]="{ $implicit: tables }" />
+    </section>
+  }
+</ng-template>
+
+<ng-template #dataTables let-tables>
+    @for (table of tables; track table.title) {
+      <div class="tool-table"><h4>{{ table.title }}</h4>
+        @if (table.rows.length) {
+          <div class="table-scroll"><table class="data-table"><thead><tr>@for (column of table.columns; track column) { <th scope="col">{{ column }}</th> }</tr></thead>
+            <tbody>@for (row of table.rows; track $index) { <tr>@for (cell of row; track $index) { <td>{{ cell }}</td> }</tr> }</tbody></table></div>
+        } @else { <p class="muted">Aucune ligne publiée par la source.</p> }
+      </div>
+    }
+</ng-template>
+
+<ng-template #validationTable let-items>
+  @if (items.length) {
+    <div class="table-scroll"><table class="data-table validation-table"><thead><tr><th scope="col">Vérification</th><th scope="col">Résultat</th><th scope="col">Source</th><th scope="col">Exécution</th></tr></thead>
+      <tbody>@for (item of items; track item.id) {
+        <tr><td><a [routerLink]="['/devops', 'validation', item.id]">{{ item.title }}</a><small>{{ item.category }}</small></td>
+          <td><span class="pill" [attr.data-state]="item.status">{{ labels[$any(item.status)] }}</span></td><td>{{ labels[$any(item.source)] }}</td>
+          <td>{{ item.date ? (item.date | date:'dd/MM/yyyy HH:mm') : '—' }}</td></tr>
+      }</tbody></table></div>
+  } @else { <p class="empty-state">Aucune validation correspondante.</p> }
+</ng-template>

@@ -1,6 +1,13 @@
 pipeline {
     agent { label "${params.CI_AGENT_LABEL ?: 'ubuntu-docker'}" }
 
+    parameters {
+        string(name: 'CI_AGENT_LABEL', defaultValue: 'ubuntu-docker', description: 'Jenkins agent label')
+        booleanParam(name: 'USE_FINAL_SONAR_CREDENTIAL', defaultValue: false, description: 'Use the isolated classroom SonarQube credential')
+        booleanParam(name: 'PUBLISH_DOCKER_HUB', defaultValue: false, description: 'Publish signed images after a passing main build')
+        string(name: 'DOCKER_HUB_REPOSITORY', defaultValue: '', description: 'Docker Hub account and repository prefix')
+    }
+
     options {
         disableConcurrentBuilds()
         timestamps()
@@ -33,24 +40,20 @@ pipeline {
             steps {
                 dir('frontend') {
                     sh 'npm ci --no-audit --no-fund'
-                    sh 'npm test -- --watch=false'
+                    sh 'npm test -- --watch=false --reporters=junit --output-file=unit-test-results/junit.xml'
                     sh 'npm run build'
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'frontend/unit-test-results/junit.xml', allowEmptyResults: true
                 }
             }
         }
 
-        stage('SonarQube quality gate') {
+        stage('Test incident explanations') {
             steps {
-                dir('backend') {
-                    withSonarQubeEnv('SonarQube') {
-                        sh '''
-                            set +x
-                            export SONAR_TOKEN="$SONAR_AUTH_TOKEN"
-                            sh ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
-                                -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
-                        '''
-                    }
-                }
+                sh 'python3 -m unittest discover -s mlops -v'
             }
         }
 
@@ -110,6 +113,45 @@ pipeline {
                 success {
                     archiveArtifacts artifacts: 'release-images/*'
                 }
+            }
+        }
+
+        stage('SonarQube quality gate') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv(installationName: 'SonarQube',
+                        credentialsId: params.USE_FINAL_SONAR_CREDENTIAL ? 'sonar-final-token' : '') {
+                        sh '''
+                            set +x
+                            export SONAR_TOKEN="$SONAR_AUTH_TOKEN"
+                            sh ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+                                -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Publish signed Docker Hub images') {
+            when {
+                expression {
+                    params.PUBLISH_DOCKER_HUB && (env.BRANCH_NAME ?: env.GIT_BRANCH) in ['main', 'origin/main']
+                }
+            }
+            steps {
+                withCredentials([
+                    usernamePassword(credentialsId: 'docker-hub-publisher', usernameVariable: 'DOCKERHUB_USERNAME', passwordVariable: 'DOCKERHUB_TOKEN'),
+                    file(credentialsId: 'release-cosign-private-key', variable: 'COSIGN_PRIVATE_KEY'),
+                    file(credentialsId: 'release-cosign-public-key', variable: 'COSIGN_PUBLIC_KEY'),
+                    string(credentialsId: 'release-cosign-password', variable: 'COSIGN_PASSWORD')
+                ]) {
+                    sh '''
+                        set +x
+                        sh ci/publish-docker-hub.sh release-images "$DOCKER_HUB_REPOSITORY" \
+                            "jenkins-$BUILD_NUMBER-$GIT_COMMIT" docker-hub-proof
+                    '''
+                }
+                archiveArtifacts artifacts: 'docker-hub-proof/*', fingerprint: true
             }
         }
     }

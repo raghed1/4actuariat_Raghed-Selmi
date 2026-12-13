@@ -1,0 +1,58 @@
+services:
+  alertmanager:
+    command:
+      - --config.file=/etc/alertmanager/incidents.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    networks: [default, incident]
+
+  alert-explainer:
+    image: python:3.12-slim
+    user: "${ALERT_REPORT_UID:-1000}:${ALERT_REPORT_GID:-1000}"
+    working_dir: /app
+    command:
+      - python
+      - -B
+      - alert_webhook.py
+      - --listen
+      - 0.0.0.0
+      - --output-dir
+      - /reports
+      - --runbook-link
+      - ../../../mlops/runbook.md
+    read_only: true
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - ./mlops:/app:ro
+      - type: bind
+        source: ./backend/target/live-alerts
+        target: /reports
+        bind:
+          create_host_path: false
+    networks: [incident]
+
+  ollama:
+    image: ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+    network_mode: service:alert-explainer
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ollama-models:/root/.ollama
+
+networks:
+  incident:
+
+volumes:
+  ollama-models:

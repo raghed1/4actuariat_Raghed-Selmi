@@ -27,6 +27,20 @@ test('creates a company and displays it after a reload', async ({ page, request 
     await expect(company).toContainText(address);
     await page.reload();
     await expect(company).toContainText(address);
+
+    await company.getByRole('button', { name: 'Modifier' }).click();
+    await page.getByPlaceholder('Adresse').fill('Sfax');
+    await page.getByRole('button', { name: 'Mettre à jour' }).click();
+    await expect(company).toContainText('Sfax');
+
+    page.once('dialog', dialog => dialog.dismiss());
+    await company.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(company).toBeVisible();
+
+    page.once('dialog', dialog => dialog.accept());
+    await company.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(company).toHaveCount(0);
+    companyId = undefined;
   } finally {
     if (companyId !== undefined) {
       await request.delete(`/api/entreprise/delete/${companyId}`, { failOnStatusCode: true });

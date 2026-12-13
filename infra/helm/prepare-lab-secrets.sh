@@ -2,8 +2,11 @@
 set -eu
 umask 077
 
-app_namespace=gestion-projets-release
-db_namespace=gestion-projets-data
+case "${1:-staging}" in
+    staging) app_namespace=gestion-projets-release; db_namespace=gestion-projets-data ;;
+    demo) app_namespace=gestion-projets-demo; db_namespace=gestion-projets-demo-data ;;
+    *) echo 'Usage: sh infra/helm/prepare-lab-secrets.sh [staging|demo]' >&2; exit 2 ;;
+esac
 db_secret=gestion-projets-mysql
 app_secret=gestion-projets-database
 scratch=$(mktemp -d)

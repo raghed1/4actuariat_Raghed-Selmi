@@ -45,3 +45,4 @@ Thumbs.db
 # Playwright
 /playwright-report/
 /test-results/
+/unit-test-results/

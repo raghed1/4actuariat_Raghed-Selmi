@@ -10,3 +10,10 @@
   background: var(--bg);
   overflow-y: auto;
 }
+
+.main-content:has(app-control-center) { min-width: 0; }
+
+@media (max-width: 700px) {
+  :host:has(app-control-center) app-navbar { display: none; }
+  .main-content:has(app-control-center) { margin-left: 0; }
+}

@@ -10,4 +10,5 @@ export const routes: Routes = [
   { path: 'equipes',           component: EquipesComponent },
   { path: 'projets',           component: ProjetsComponent },
   { path: 'projets-detailles', component: ProjetsDetaillesComponent },
+  { path: 'devops', loadChildren: () => import('./pages/control-center/control-center.routes').then(module => module.controlCenterRoutes) },
 ];

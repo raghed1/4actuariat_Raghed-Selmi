@@ -5,3 +5,10 @@ metadata:
   name: gestion-projets-release
   labels:
     pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gestion-projets-demo
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

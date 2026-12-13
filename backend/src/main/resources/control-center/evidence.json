@@ -1,0 +1,1001 @@
+{
+  "generatedAt": "2026-12-13T17:39:16.832134+00:00",
+  "checks": [
+    {
+      "id": "sonar-gate",
+      "category": "Qualité du code",
+      "title": "Quality Gate SonarQube",
+      "objective": "Le Quality Gate accepte le build analysé.",
+      "expected": "Le Quality Gate accepte le build analysé.",
+      "actual": "Quality Gate : PASSED. JaCoCo : 5/70 lignes exécutées.",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-12T13:10:08.011000+00:00",
+      "durationMs": null,
+      "related": "Jenkins #9",
+      "proof": [
+        {
+          "name": "Journal Jenkins · résultat Quality Gate",
+          "sha256": "f6cac40aafc58857e591f174523957d9839bf54134eaefed210b1811350d87f3",
+          "excerpt": "Quality Gate : PASSED. JaCoCo : 5/70 lignes exécutées."
+        }
+      ]
+    },
+    {
+      "id": "jenkins-junit",
+      "category": "Backend et frontend",
+      "title": "Résultat JUnit agrégé Jenkins",
+      "objective": "Consulter les résultats publiés par Jenkins.",
+      "expected": "Consulter les résultats publiés par Jenkins.",
+      "actual": "Jenkins rapporte 2 test(s), 0 échec(s), 0 ignoré(s).",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-12T13:10:08.011000+00:00",
+      "durationMs": null,
+      "related": "Jenkins #9",
+      "proof": [
+        {
+          "name": "Métadonnées Jenkins · build.xml",
+          "sha256": "3741ebf740378efc9e20c08b49eddf7d31dd1fbd3ad74260ec4b0e1c7425bb58",
+          "excerpt": "Jenkins rapporte 2 test(s), 0 échec(s), 0 ignoré(s)."
+        }
+      ]
+    },
+    {
+      "id": "trivy",
+      "category": "Vulnérabilités",
+      "title": "Génération des rapports Trivy",
+      "objective": "Archiver les quatre analyses OS et bibliothèques.",
+      "expected": "Archiver les quatre analyses OS et bibliothèques.",
+      "actual": "4 rapport(s) Trivy archivé(s).",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-12T13:10:08.011000+00:00",
+      "durationMs": null,
+      "related": "Jenkins #9",
+      "proof": [
+        {
+          "name": "backend.os.trivy.json",
+          "sha256": "72c6eae3a2a057de24cf45bf32f4fc7c2dff94dd75ceacc1a98b387290abee1f",
+          "excerpt": "LOW 15 · MEDIUM 53"
+        },
+        {
+          "name": "backend.libraries.trivy.json",
+          "sha256": "394ec23d1a3bbb860741982db87b6b45d0747d8af601395f4a5aad6d8dcbcbce",
+          "excerpt": "Aucune vulnérabilité dans ce rapport."
+        },
+        {
+          "name": "frontend.os.trivy.json",
+          "sha256": "cf263b7cad7356e024168127cd1356fbd274d70f2cffb7943bd26086a0d11ac4",
+          "excerpt": "Aucune vulnérabilité dans ce rapport."
+        },
+        {
+          "name": "frontend.libraries.trivy.json",
+          "sha256": "02486a0dc70c1b45742e15dbca045d886771648b29f9edca3b7c07db2b6ad431",
+          "excerpt": "Aucune vulnérabilité dans ce rapport."
+        }
+      ]
+    },
+    {
+      "id": "sbom",
+      "category": "SBOM et signatures",
+      "title": "Inventaires CycloneDX",
+      "objective": "Archiver les deux SBOM backend et frontend.",
+      "expected": "Archiver les deux SBOM backend et frontend.",
+      "actual": "2 SBOM archivé(s).",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-12T13:10:08.011000+00:00",
+      "durationMs": null,
+      "related": "Jenkins #9",
+      "proof": [
+        {
+          "name": "backend.cdx.json",
+          "sha256": "e3bdf89daf23f8af63ecc911144d4de819ce005d4ff1ab859a18b11014c5aebf",
+          "excerpt": "CycloneDX 1.7 · 4148 composants."
+        },
+        {
+          "name": "frontend.cdx.json",
+          "sha256": "7dbd1d0af175ad7d7cbbbc7c52dffd618aed631a0815722eef28af2c046e05ec",
+          "excerpt": "CycloneDX 1.7 · 1283 composants."
+        }
+      ]
+    },
+    {
+      "id": "backend-tests",
+      "category": "Backend et frontend",
+      "title": "Tests Maven",
+      "objective": "Consulter un rapport JUnit publié par le pipeline.",
+      "expected": "Consulter un rapport JUnit publié par le pipeline.",
+      "actual": null,
+      "status": "unverified",
+      "source": "unverified",
+      "date": null,
+      "durationMs": null,
+      "related": null,
+      "proof": []
+    },
+    {
+      "id": "frontend-tests",
+      "category": "Backend et frontend",
+      "title": "Tests unitaires Angular",
+      "objective": "Exécuter les tests Angular et conserver le résultat JUnit.",
+      "expected": "Exécuter les tests Angular et conserver le résultat JUnit.",
+      "actual": "5 test(s), 0 échec(s), 0 ignoré(s).",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-13T17:25:16.250Z",
+      "durationMs": 169,
+      "related": null,
+      "proof": [
+        {
+          "name": "junit.xml",
+          "sha256": "7eaf013044812dd143a1771cdadadb7a16a15d254c6ae2d348367de7b2ef3362",
+          "excerpt": "5 test(s), 0 échec(s), 0 ignoré(s)."
+        }
+      ]
+    },
+    {
+      "id": "control-center-tests",
+      "category": "Backend et frontend",
+      "title": "Tests API du Control Center",
+      "objective": "Vérifier les adaptateurs en lecture et l’affichage des sources indisponibles.",
+      "expected": "Vérifier les adaptateurs en lecture et l’affichage des sources indisponibles.",
+      "actual": "4 test(s), 0 échec(s), 0 ignoré(s).",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": 2494,
+      "related": null,
+      "proof": [
+        {
+          "name": "TEST-tn.esprit.backend.controlcenter.ControlCenterControllerTest.xml",
+          "sha256": "bb33b69a8149a0f62aa40db35f57232035f555e8e9ff16fe78b0ac29e0a8a268",
+          "excerpt": "4 test(s), 0 échec(s), 0 ignoré(s)."
+        }
+      ]
+    },
+    {
+      "id": "playwright-k3s",
+      "category": "End-to-end",
+      "title": "Playwright sur Kubernetes",
+      "objective": "Créer une entreprise et la retrouver après rechargement.",
+      "expected": "Créer une entreprise et la retrouver après rechargement.",
+      "actual": "1 test(s), 0 échec(s), 0 ignoré(s).",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-12T14:26:04.615Z",
+      "durationMs": 8153,
+      "related": "K3s · gestion-projets",
+      "proof": [
+        {
+          "name": "k3s-playwright.xml",
+          "sha256": "545d2ff445adb3a7c31c505c1a452e50590eb4522922c3f70e9a8600d321f31a",
+          "excerpt": "1 test(s), 0 échec(s), 0 ignoré(s)."
+        }
+      ]
+    },
+    {
+      "id": "cosign",
+      "category": "SBOM et signatures",
+      "title": "Vérification Cosign des images",
+      "objective": "Vérifier les signatures du backend et du frontend par digest.",
+      "expected": "Vérifier les signatures du backend et du frontend par digest.",
+      "actual": "Deux preuves de vérification Cosign archivées.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "Jenkins #9",
+      "proof": [
+        {
+          "name": "backend.cosign.json",
+          "sha256": "9de4f717db9084efac2cce332e99bd8fcc54c1df34e965fb6df7cb0ad2055b13",
+          "excerpt": "backend · sha256:ead49a7456c650dfabdedacb4121c413815b1a1ec8ea1fd0dfa425ee02a9ed88"
+        },
+        {
+          "name": "frontend.cosign.json",
+          "sha256": "f9f0d699edfb0258e48983546acb9e0a3bc928a05fde9159588b8f0059d85177",
+          "excerpt": "frontend · sha256:6a431ad5e1ae6d06b3094eb123f0fa53d79026e297ccef768c014a80dd5a02e8"
+        }
+      ]
+    },
+    {
+      "id": "admit-signed",
+      "category": "Politiques Kyverno",
+      "title": "Admission des images signées",
+      "objective": "Accepter les digests signés lors du dry-run serveur.",
+      "expected": "Accepter les digests signés lors du dry-run serveur.",
+      "actual": "Résultat d’admission conforme aux attentes.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · Jenkins #9",
+      "proof": [
+        {
+          "name": "kyverno-admission-results.txt",
+          "sha256": "64df83f0406448ea7e4a54e2938b8ab01187f01546f0568881f8834b7bc5cc5d",
+          "excerpt": "pod/signed-backend created (server dry run)\npod/signed-frontend created (server dry run)"
+        }
+      ]
+    },
+    {
+      "id": "reject-images",
+      "category": "Politiques Kyverno",
+      "title": "Refus des images hors politique",
+      "objective": "Bloquer les tags, les dépôts hors politique et les digests sans signature.",
+      "expected": "Bloquer les tags, les dépôts hors politique et les digests sans signature.",
+      "actual": "Résultat d’admission conforme aux attentes.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · Jenkins #9",
+      "proof": [
+        {
+          "name": "kyverno-admission-results.txt",
+          "sha256": "64df83f0406448ea7e4a54e2938b8ab01187f01546f0568881f8834b7bc5cc5d",
+          "excerpt": "The pods \"tagged\" is invalid: : ValidatingAdmissionPolicy 'gestion-projets-release-digests' with binding 'gestion-projets-release-digests' denied request: Release containers must use a backend or frontend digest from the classroom registry.\nThe pods \"other-repository\" is invalid: : ValidatingAdmissionPolicy 'gestion-projets-release-digests' with binding 'gestion-projets-release-digests' denied request: Release containers must use a backend or frontend digest from the classroom registry.\nError from server: error when creating \"STDIN\": admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-gestion-projets-release-signatures\" denied the request: Policy gestion-projets-release-signatures failed: Each release image must have a valid classroom Cosign signature.; verification details: image \"127.0.0.1:5000/gestion-projets/backend@sha256:9feb10d67c9598c67cce3e1046641dda125dd6c199e54400d351bcb11a6b89ef\", attestor \"classroomKey\": failed to verify cosign signatures: no signatures found\nError from server: error when creating \"STDIN\": admission webhook \"ivpol.validate.kyverno.svc-fail-finegrained-gestion-projets-release-signatures\" denied the request: Policy gestion-projets-release-signatures failed: Each release image must have a valid classroom Cosign signature.; verification details: image \"127.0.0.1:5000/gestion-projets/backend@sha256:9feb10d67c9598c67cce3e1046641dda125dd6c199e54400d351bcb11a6b89ef\", attestor \"classroomKey\": failed to verify cosign signatures: no signatures found"
+        }
+      ]
+    },
+    {
+      "id": "helm-deploy",
+      "category": "Déploiement Kubernetes",
+      "title": "Déploiement Helm avec images signées",
+      "objective": "Vérifier le déploiement Helm et la disponibilité des charges.",
+      "expected": "Vérifier le déploiement Helm et la disponibilité des charges.",
+      "actual": "Helm revision 3, Actuator UP, application et MySQL disponibles au moment du contrôle.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · démonstration",
+      "proof": [
+        {
+          "name": "k3s-release-proof.txt",
+          "sha256": "be02ceadd75385ccf8825a84653ef4f7604309266b42501a5bd3b78c0164d216",
+          "excerpt": "Status: deployed, revision 3\n{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}"
+        }
+      ]
+    },
+    {
+      "id": "gitops-heal",
+      "category": "Argo CD",
+      "title": "Correction automatique du ConfigMap",
+      "objective": "Argo CD restaure la configuration déclarée dans Git.",
+      "expected": "Argo CD restaure la configuration déclarée dans Git.",
+      "actual": "Synced / Healthy. Le ConfigMap Nginx d’origine a été restauré.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "fedfcc2f8b3e664070ac90998ea6b1d26523b5d4",
+      "proof": [
+        {
+          "name": "gitops-proof.txt",
+          "sha256": "ca34ea1c0597237af64f99c3d19fbd1da5fbf8f41c74d3db29b7ad5e7c7316d3",
+          "excerpt": "Argo CD application Synced Healthy fedfcc2f8b3e664070ac90998ea6b1d26523b5d4\nArgo CD restored the original Nginx ConfigMap after a live-only comment was added."
+        }
+      ]
+    },
+    {
+      "id": "canary-hold",
+      "category": "Canary",
+      "title": "Trafic insuffisant",
+      "objective": "Suspendre la promotion en l’absence d’échantillons.",
+      "expected": "Suspendre la promotion en l’absence d’échantillons.",
+      "actual": "Analyse inconclusive avec zéro requête.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · démonstration",
+      "proof": [
+        {
+          "name": "canary-proof.txt",
+          "sha256": "4b6e735fc06f19ce8d314a2a2b87af1b84af97572320b68669839fdae9ef934f",
+          "excerpt": "request-volume Inconclusive [0]"
+        }
+      ]
+    },
+    {
+      "id": "canary-promote",
+      "category": "Canary",
+      "title": "Analyse d’une révision saine",
+      "objective": "Vérifier les mesures d’erreurs et de latence avant promotion.",
+      "expected": "Vérifier les mesures d’erreurs et de latence avant promotion.",
+      "actual": "Mesures d’analyse réussies, ratio d’erreurs 0. La révision saine a répondu HTTP 200.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · démonstration",
+      "proof": [
+        {
+          "name": "canary-proof.txt",
+          "sha256": "4b6e735fc06f19ce8d314a2a2b87af1b84af97572320b68669839fdae9ef934f",
+          "excerpt": "p95-latency Successful [0.04991525423728813]\nhttp-5xx-ratio Successful [0]\n{'baseline:200': 561, 'healthy:200': 421, 'transport-error': 3}\np95-latency Successful [0.04750000000000001]\n{'fault:503': 167, 'healthy:200': 890, 'transport-error': 1}"
+        }
+      ]
+    },
+    {
+      "id": "canary-abort",
+      "category": "Canary",
+      "title": "Abandon d’une révision en erreur",
+      "objective": "Revenir à la révision saine lorsque le taux d’erreurs dépasse le seuil.",
+      "expected": "Revenir à la révision saine lorsque le taux d’erreurs dépasse le seuil.",
+      "actual": "Analyse HTTP 5xx en échec avec un ratio de 1. Traefik a restauré le routage vers la révision saine.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · démonstration",
+      "proof": [
+        {
+          "name": "canary-proof.txt",
+          "sha256": "4b6e735fc06f19ce8d314a2a2b87af1b84af97572320b68669839fdae9ef934f",
+          "excerpt": "http-5xx-ratio Failed [1]\nTraefik returned traffic to the healthy revision after the failed canary."
+        }
+      ]
+    },
+    {
+      "id": "k6-1",
+      "category": "Performance",
+      "title": "k6 · Ubuntu VM · Gateway · 20 req/s",
+      "objective": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "expected": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "actual": "5.54 req/s, p95 298.1 ms, erreurs 0.0 %, itérations perdues 507.",
+      "status": "failed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · référence de performance",
+      "proof": [
+        {
+          "name": "baseline.csv",
+          "sha256": "a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267",
+          "excerpt": "5.54 req/s, p95 298.1 ms, erreurs 0.0 %, itérations perdues 507."
+        }
+      ]
+    },
+    {
+      "id": "k6-2",
+      "category": "Performance",
+      "title": "k6 · Ubuntu VM · Backend · 20 req/s",
+      "objective": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "expected": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "actual": "15.85 req/s, p95 34.0 ms, erreurs 0.0 %, itérations perdues 168.",
+      "status": "failed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · référence de performance",
+      "proof": [
+        {
+          "name": "baseline.csv",
+          "sha256": "a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267",
+          "excerpt": "15.85 req/s, p95 34.0 ms, erreurs 0.0 %, itérations perdues 168."
+        }
+      ]
+    },
+    {
+      "id": "k6-3",
+      "category": "Performance",
+      "title": "k6 · Ubuntu VM · Gateway · 50 req/s",
+      "objective": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "expected": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "actual": "49.96 req/s, p95 28.0 ms, erreurs 0.0 %, itérations perdues 2.",
+      "status": "failed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · référence de performance",
+      "proof": [
+        {
+          "name": "baseline.csv",
+          "sha256": "a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267",
+          "excerpt": "49.96 req/s, p95 28.0 ms, erreurs 0.0 %, itérations perdues 2."
+        }
+      ]
+    },
+    {
+      "id": "k6-4",
+      "category": "Performance",
+      "title": "k6 · Windows SSH · Gateway · 20 req/s",
+      "objective": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "expected": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "actual": "20.02 req/s, p95 85.6 ms, erreurs 0.0 %, itérations perdues 0.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · référence de performance",
+      "proof": [
+        {
+          "name": "baseline.csv",
+          "sha256": "a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267",
+          "excerpt": "20.02 req/s, p95 85.6 ms, erreurs 0.0 %, itérations perdues 0."
+        }
+      ]
+    },
+    {
+      "id": "k6-5",
+      "category": "Performance",
+      "title": "k6 · Windows SSH · Backend · 20 req/s",
+      "objective": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "expected": "Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.",
+      "actual": "17.75 req/s, p95 4999.7 ms, erreurs 7.23 %, itérations perdues 79.",
+      "status": "failed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "K3s · référence de performance",
+      "proof": [
+        {
+          "name": "baseline.csv",
+          "sha256": "a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267",
+          "excerpt": "17.75 req/s, p95 4999.7 ms, erreurs 7.23 %, itérations perdues 79."
+        }
+      ]
+    },
+    {
+      "id": "k6-optimization",
+      "category": "Performance",
+      "title": "Optimisation avant / après",
+      "objective": "Rejouer le même scénario après modification et comparer les médianes par configuration.",
+      "expected": "Rejouer le même scénario après modification et comparer les médianes par configuration.",
+      "actual": "Octets reçus par requête (médiane) : 226670 → 7508 (96.7 % en moins). p95 médian : 76.52 → 64.28 ms. Débit médian : 20.01 → 20.01 req/s. Itérations perdues (médiane) : 0 → 0.",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-13T17:37:10.792797+00:00",
+      "durationMs": null,
+      "related": "Compose · passerelle Nginx, backend et base partagés",
+      "proof": [
+        {
+          "name": "comparison.json",
+          "sha256": "8a4924003e6b7ea7aee3e7555ffd03d7148ec4fe02d5ddce4b676fcbb119b9b8",
+          "excerpt": "Octets reçus par requête (médiane) : 226670 → 7508 (96.7 % en moins). p95 médian : 76.52 → 64.28 ms. Débit médian : 20.01 → 20.01 req/s. Itérations perdues (médiane) : 0 → 0."
+        },
+        {
+          "name": "compression-deployment.log",
+          "sha256": "3ef7728b9c7aee40d417c3550994160b9347ea43773e93262fe41b81fe171010",
+          "excerpt": "Content-Type: application/json\nVary: Accept-Encoding\nVary: Origin\nVary: Access-Control-Request-Method\nVary: Access-Control-Request-Headers\nContent-Encoding: gzip"
+        }
+      ]
+    },
+    {
+      "id": "pod-recovery",
+      "category": "Reprise des pods",
+      "title": "Remplacement d’un pod backend",
+      "objective": "Observer un nouveau pod Ready puis une réponse HTTP 200.",
+      "expected": "Observer un nouveau pod Ready puis une réponse HTTP 200.",
+      "actual": "Pod prêt en 180.892 s. HTTP 200 en 189.480 s. 69 sondes en échec.",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-13T07:06:29.038000+00:00",
+      "durationMs": 189480,
+      "related": "K3s · gestion-projets-backend",
+      "proof": [
+        {
+          "name": "pod-proof.txt",
+          "sha256": "29959129b1258a8af56f2fecf15d89dec1b6dbefaf539064ed3accdbac0b583f",
+          "excerpt": "Pod prêt en 180.892 s. HTTP 200 en 189.480 s. 69 sondes en échec."
+        }
+      ]
+    },
+    {
+      "id": "mysql-restore",
+      "category": "Restauration de base",
+      "title": "Restauration MySQL et contrôle des données",
+      "objective": "Comparer les nombres de lignes et les sommes de contrôle après restauration.",
+      "expected": "Comparer les nombres de lignes et les sommes de contrôle après restauration.",
+      "actual": "Restauration logique en 4.99 s. Cinq tables de l’application vérifiées. 3 lignes synthétiques restaurées dans un test distinct.",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-13T07:05:21+00:00",
+      "durationMs": 4990,
+      "related": "MySQL · VM de démonstration",
+      "proof": [
+        {
+          "name": "mysql-proof.txt",
+          "sha256": "7c5605339ffd08b1490cd5d7e91bc6fd30df5414e99a66e1d5d81e2799e564eb",
+          "excerpt": "Restauration logique en 4.99 s. Cinq tables de l’application vérifiées. 3 lignes synthétiques restaurées dans un test distinct."
+        }
+      ]
+    },
+    {
+      "id": "rolling_mad",
+      "category": "AIOps",
+      "title": "Évaluation · rolling_mad",
+      "objective": "Détecter l’incident réel en rejeu et mesurer les faux épisodes.",
+      "expected": "Détecter l’incident réel en rejeu et mesurer les faux épisodes.",
+      "actual": "Délai VM 14679 ms. 7 faux épisodes sur 1200 sondes synthétiques.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "96810f7b93cb4d3a8e7d820bbdeb4dce",
+      "proof": [
+        {
+          "name": "summary.json",
+          "sha256": "ac6daf008ace0572c7b730a4916f87500b6b7b8b1503121e825ca674904cb50a",
+          "excerpt": "Délai VM 14679 ms. 7 faux épisodes sur 1200 sondes synthétiques."
+        }
+      ]
+    },
+    {
+      "id": "isolation_forest",
+      "category": "AIOps",
+      "title": "Évaluation · isolation_forest",
+      "objective": "Détecter l’incident réel en rejeu et mesurer les faux épisodes.",
+      "expected": "Détecter l’incident réel en rejeu et mesurer les faux épisodes.",
+      "actual": "Délai VM 1026 ms. 11 faux épisodes sur 1200 sondes synthétiques.",
+      "status": "passed",
+      "source": "historical",
+      "date": null,
+      "durationMs": null,
+      "related": "c87fb7962667495fbf46f33540dec260",
+      "proof": [
+        {
+          "name": "summary.json",
+          "sha256": "ac6daf008ace0572c7b730a4916f87500b6b7b8b1503121e825ca674904cb50a",
+          "excerpt": "Délai VM 1026 ms. 11 faux épisodes sur 1200 sondes synthétiques."
+        }
+      ]
+    },
+    {
+      "id": "alert-lifecycle",
+      "category": "Monitoring et alertes",
+      "title": "Livraison Alertmanager et repli Ollama",
+      "objective": "Produire un rapport à l’ouverture et à la résolution de la même alerte.",
+      "expected": "Produire un rapport à l’ouverture et à la résolution de la même alerte.",
+      "actual": "Rapport Ollama à l’ouverture, rapport de secours à la résolution.",
+      "status": "passed",
+      "source": "historical",
+      "date": "2026-12-13T16:33:21.542000+00:00",
+      "durationMs": null,
+      "related": "Prometheus et Alertmanager · test d’intégration local",
+      "proof": [
+        {
+          "name": "BackendMetricsUnavailable-firing-9db919b1c50d3e0a53ff.json",
+          "sha256": "f2af1a41fd484701fa4200ebda1ae91950ab216f4820e090087e092d61f7039c",
+          "excerpt": "Prometheus could not scrape the backend."
+        },
+        {
+          "name": "BackendMetricsUnavailable-resolved-e28b77550433b45b0ef6.json",
+          "sha256": "8c67563af7dae06be2d0d7bf32686d9bc2e527824bf8b9fa2778f2d329af37c3",
+          "excerpt": "Alertmanager marked BackendMetricsUnavailable resolved."
+        }
+      ]
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "k6-1",
+      "runner": "Ubuntu VM",
+      "route": "Gateway",
+      "target": 20.0,
+      "rate": 5.54,
+      "p95": 298.1,
+      "errors": 0.0,
+      "dropped": 507,
+      "status": "failed"
+    },
+    {
+      "id": "k6-2",
+      "runner": "Ubuntu VM",
+      "route": "Backend",
+      "target": 20.0,
+      "rate": 15.85,
+      "p95": 34.0,
+      "errors": 0.0,
+      "dropped": 168,
+      "status": "failed"
+    },
+    {
+      "id": "k6-3",
+      "runner": "Ubuntu VM",
+      "route": "Gateway",
+      "target": 50.0,
+      "rate": 49.96,
+      "p95": 28.0,
+      "errors": 0.0,
+      "dropped": 2,
+      "status": "failed"
+    },
+    {
+      "id": "k6-4",
+      "runner": "Windows SSH",
+      "route": "Gateway",
+      "target": 20.0,
+      "rate": 20.02,
+      "p95": 85.6,
+      "errors": 0.0,
+      "dropped": 0,
+      "status": "passed"
+    },
+    {
+      "id": "k6-5",
+      "runner": "Windows SSH",
+      "route": "Backend",
+      "target": 20.0,
+      "rate": 17.75,
+      "p95": 4999.7,
+      "errors": 7.23,
+      "dropped": 79,
+      "status": "failed"
+    }
+  ],
+  "experiments": [
+    {
+      "method": "rolling_mad",
+      "delayMs": 14679,
+      "falseAlerts": 7,
+      "healthyProbes": 1200,
+      "falsePositivePercent": 2.833,
+      "run": "96810f7b93cb4d3a8e7d820bbdeb4dce",
+      "version": null
+    },
+    {
+      "method": "isolation_forest",
+      "delayMs": 1026,
+      "falseAlerts": 11,
+      "healthyProbes": 1200,
+      "falsePositivePercent": 3.333,
+      "run": "c87fb7962667495fbf46f33540dec260",
+      "version": 1
+    }
+  ],
+  "vm": {
+    "collectedAt": "2026-12-13T17:09:31.728700+00:00",
+    "builds": [
+      {
+        "number": 9,
+        "result": "SUCCESS",
+        "date": "2026-12-12T13:10:08.011000+00:00",
+        "durationMs": 434196,
+        "junit": [
+          {
+            "totalCount": 2,
+            "failCount": 0,
+            "skipCount": 0
+          }
+        ],
+        "sha256": "3741ebf740378efc9e20c08b49eddf7d31dd1fbd3ad74260ec4b0e1c7425bb58"
+      },
+      {
+        "number": 8,
+        "result": "SUCCESS",
+        "date": "2026-12-12T12:54:42.630000+00:00",
+        "durationMs": 766235,
+        "junit": [
+          {
+            "totalCount": 2,
+            "failCount": 0,
+            "skipCount": 0
+          }
+        ],
+        "sha256": "ac722a77c9806cf5c82e44a811eafb79efd99f0f65e74a52a2edea3e23091abc"
+      },
+      {
+        "number": 7,
+        "result": "FAILURE",
+        "date": "2026-12-12T07:56:44.658000+00:00",
+        "durationMs": 1674852,
+        "junit": [
+          {
+            "totalCount": 2,
+            "failCount": 0,
+            "skipCount": 0
+          }
+        ],
+        "sha256": "6124c70233ac89a63b5052aee13c968ac356c7fa6b63dcda0dc8f8a670cb3bbb"
+      },
+      {
+        "number": 6,
+        "result": "ABORTED",
+        "date": "2026-12-11T19:08:01.532000+00:00",
+        "durationMs": 44524802,
+        "junit": [],
+        "sha256": "7413f586952c07dd088b08969463701099207c7cd311c1374213983fdac13e4d"
+      },
+      {
+        "number": 5,
+        "result": "FAILURE",
+        "date": "2026-12-11T18:54:42.662000+00:00",
+        "durationMs": 759767,
+        "junit": [
+          {
+            "totalCount": 2,
+            "failCount": 0,
+            "skipCount": 0
+          }
+        ],
+        "sha256": "cdeab9485bd181f878d2e6c87653eaba691fe3316d9e5fb3546d5c0aa5b715b5"
+      },
+      {
+        "number": 4,
+        "result": "SUCCESS",
+        "date": "2026-12-11T18:28:56.378000+00:00",
+        "durationMs": 951312,
+        "junit": [
+          {
+            "totalCount": 2,
+            "failCount": 0,
+            "skipCount": 0
+          }
+        ],
+        "sha256": "3b5884aaad5f919d8f2debdeecb10522d71b1d440bcf98ec170cf9c012b53dca"
+      },
+      {
+        "number": 3,
+        "result": "ABORTED",
+        "date": "2026-12-11T18:16:47.363000+00:00",
+        "durationMs": 664932,
+        "junit": [],
+        "sha256": "8e1b765f64c8e82643084c00cd2e62636f0fdda398014dc93fe81c55c9b2b24b"
+      },
+      {
+        "number": 2,
+        "result": "ABORTED",
+        "date": "2026-12-11T18:08:26.486000+00:00",
+        "durationMs": 491112,
+        "junit": [],
+        "sha256": "b3dd3883ed6a808562f087516d2f62ad859461a963d7d0a17371e5e5f39d060b"
+      },
+      {
+        "number": 1,
+        "result": "FAILURE",
+        "date": "2026-12-11T17:57:04.524000+00:00",
+        "durationMs": 659485,
+        "junit": [
+          {
+            "totalCount": 1,
+            "failCount": 1,
+            "skipCount": 0
+          }
+        ],
+        "sha256": "09f4e4fb748708b851cfda319eaf5af8bb74b3aa8479110756ebd48e4672405a"
+      }
+    ],
+    "security": {
+      "build": 9,
+      "scans": [
+        {
+          "name": "backend.os.trivy.json",
+          "counts": {
+            "MEDIUM": 53,
+            "LOW": 15
+          },
+          "samples": [
+            "CVE-2021-31879",
+            "CVE-2024-10524",
+            "CVE-2024-56433",
+            "CVE-2025-66382",
+            "CVE-2026-102473",
+            "CVE-2026-102474",
+            "CVE-2026-105712",
+            "CVE-2026-111951"
+          ],
+          "sha256": "72c6eae3a2a057de24cf45bf32f4fc7c2dff94dd75ceacc1a98b387290abee1f"
+        },
+        {
+          "name": "backend.libraries.trivy.json",
+          "counts": {},
+          "samples": [],
+          "sha256": "394ec23d1a3bbb860741982db87b6b45d0747d8af601395f4a5aad6d8dcbcbce"
+        },
+        {
+          "name": "frontend.os.trivy.json",
+          "counts": {},
+          "samples": [],
+          "sha256": "cf263b7cad7356e024168127cd1356fbd274d70f2cffb7943bd26086a0d11ac4"
+        },
+        {
+          "name": "frontend.libraries.trivy.json",
+          "counts": {},
+          "samples": [],
+          "sha256": "02486a0dc70c1b45742e15dbca045d886771648b29f9edca3b7c07db2b6ad431"
+        }
+      ],
+      "sboms": [
+        {
+          "name": "backend.cdx.json",
+          "format": "1.7",
+          "components": 4148,
+          "sha256": "e3bdf89daf23f8af63ecc911144d4de819ce005d4ff1ab859a18b11014c5aebf"
+        },
+        {
+          "name": "frontend.cdx.json",
+          "format": "1.7",
+          "components": 1283,
+          "sha256": "7dbd1d0af175ad7d7cbbbc7c52dffd618aed631a0815722eef28af2c046e05ec"
+        }
+      ]
+    },
+    "qualityGate": {
+      "result": "PASSED",
+      "build": 9,
+      "sha256": "f6cac40aafc58857e591f174523957d9839bf54134eaefed210b1811350d87f3",
+      "linesCovered": 5,
+      "linesTotal": 70
+    },
+    "cluster": [
+      {
+        "title": "Nœuds",
+        "columns": [
+          "Nom",
+          "État Ready",
+          "Kubelet"
+        ],
+        "rows": [
+          [
+            "vagrant",
+            "Unknown",
+            "v1.36.7+k3s1"
+          ]
+        ]
+      },
+      {
+        "title": "Pods du déploiement",
+        "columns": [
+          "Pod",
+          "Phase",
+          "Prêt"
+        ],
+        "rows": [
+          [
+            "canary-api-655d4fcc77-t4krd",
+            "Running",
+            "False"
+          ],
+          [
+            "gestion-projets-backend-57646d95db-m82m7",
+            "Running",
+            "True"
+          ],
+          [
+            "gestion-projets-frontend-78bbc9c5b7-b2x4j",
+            "Running",
+            "True"
+          ]
+        ]
+      },
+      {
+        "title": "Déploiements",
+        "columns": [
+          "Nom",
+          "Disponibles",
+          "Révision"
+        ],
+        "rows": [
+          [
+            "gestion-projets-backend",
+            "0",
+            "1"
+          ],
+          [
+            "gestion-projets-frontend",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      {
+        "title": "Services",
+        "columns": [
+          "Nom",
+          "Type"
+        ],
+        "rows": [
+          [
+            "canary-api-candidate",
+            "ClusterIP"
+          ],
+          [
+            "canary-api-stable",
+            "ClusterIP"
+          ],
+          [
+            "gestion-projets-backend",
+            "ClusterIP"
+          ],
+          [
+            "gestion-projets-frontend",
+            "ClusterIP"
+          ]
+        ]
+      },
+      {
+        "title": "Argo Rollouts",
+        "columns": [
+          "Nom",
+          "Phase",
+          "Réplicas prêts"
+        ],
+        "rows": [
+          [
+            "canary-api",
+            "Progressing",
+            "0"
+          ]
+        ]
+      },
+      {
+        "title": "Releases Helm",
+        "columns": [
+          "Release",
+          "Namespace",
+          "Révision",
+          "Statut"
+        ],
+        "rows": [
+          [
+            "argo-rollouts",
+            "rollout-system",
+            "2",
+            "deployed"
+          ],
+          [
+            "argocd",
+            "argocd",
+            "1",
+            "deployed"
+          ],
+          [
+            "canary-traefik",
+            "rollout-system",
+            "1",
+            "deployed"
+          ],
+          [
+            "gestion-projets",
+            "gestion-projets-release",
+            "3",
+            "deployed"
+          ],
+          [
+            "kyverno",
+            "kyverno",
+            "3",
+            "deployed"
+          ]
+        ]
+      }
+    ],
+    "argo": [
+      {
+        "title": "Application Argo CD",
+        "columns": [
+          "Nom",
+          "Synchronisation",
+          "Santé déclarée"
+        ],
+        "rows": [
+          [
+            "gestion-projets",
+            "Synced",
+            "Progressing"
+          ]
+        ]
+      },
+      {
+        "title": "Historique de déploiement",
+        "columns": [
+          "Date",
+          "Révision",
+          "ID"
+        ],
+        "rows": [
+          [
+            "2026-12-12T18:23:37Z",
+            "fedfcc2f8b3e664070ac90998ea6b1d26523b5d4",
+            "0"
+          ]
+        ]
+      }
+    ]
+  }
+}

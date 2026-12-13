@@ -102,6 +102,9 @@ par défaut. Définir `E2E_BASE_URL` si le port ou l’hôte diffère.
 
 ## ⚙️ Prérequis
 
+Le [DevOps Control Center](control-center/README.md) s’ouvre depuis le menu
+de l’application. Il réunit les intégrations de lecture et le Validation Lab.
+
 Avant de lancer le projet, vérifier que les outils suivants sont installés :
 
 | Outil | Version minimale | Vérification |
@@ -357,6 +360,172 @@ sudo helm upgrade --install argo-rollouts argo-rollouts --repo https://argoproj.
 sudo k3s kubectl apply -f infra/rollouts/prometheus.yaml -f infra/rollouts/analysis.yaml -f infra/rollouts/api-proxy.yaml
 sudo k3s kubectl -n rollout-system rollout status deployment/rollout-prometheus --timeout=5m
 sh infra/rollouts/check-lab.sh
+```
+
+### Mesure de référence avec k6
+
+Depuis la VM, le scénario k6 mesure la lecture des entreprises sur le
+service Angular avec son proxy Nginx à 20 puis 50 requêtes par seconde.
+Un passage direct sur le service Spring Boot à 20 requêtes par seconde
+sert à estimer le coût du proxy à charge égale. Chaque passage mesuré dure
+35 secondes. Le test vérifie que la réponse est du JSON HTTP 200, que la
+latence p95 reste inférieure à 250 ms et que le taux d’échec reste inférieur
+à 1 %. Toute itération abandonnée fait échouer le seuil correspondant.
+
+```sh
+mkdir -p backend/target
+docker pull grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+sh performance/run-k3s-baseline.sh "backend/target/performance-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+Les rapports JSON contiennent le débit observé, les percentiles de latence
+et les seuils. Les fichiers de ressources et d’environnement conservent
+les mesures CPU et mémoire de la VM et des pods, les digests, et le nombre
+d’entreprises renvoyées. La mesure s’effectue sur une seule VM et partage
+les ressources de la machine avec le générateur de charge.
+
+Pour mesurer avec un générateur séparé, le même scénario peut tourner sur
+Windows après l’ouverture du tunnel local vers l’application K3s.
+
+```powershell
+$env:BASE_URL = 'http://127.0.0.1:18081'
+$env:RATE = '20'
+$env:DURATION = '35s'
+k6 run performance/companies.js
+```
+
+### Reprise du backend et restauration MySQL
+
+Le test de reprise cible le Deployment backend de la VM de démonstration.
+Il vérifie l’état initial, supprime son unique pod et attend un nouveau pod
+Ready. Les sondes HTTP consignent le statut et l’horodatage de chaque
+requête à l’API des entreprises. Le rapport donne le délai jusqu’au nouveau
+pod Ready et jusqu’à la première réponse HTTP 200 vérifiée après sa reprise.
+
+```sh
+mkdir -p backend/target
+sh recovery/pod-drill.sh "backend/target/pod-recovery-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+Le test MySQL sauvegarde le schéma de l’application avec `mysqldump` et
+importe la sauvegarde dans un nouveau schéma de la même instance de
+démonstration. Il compare les nombres de lignes et les sommes de contrôle
+des tables. Un second aller-retour vérifie la restauration de trois lignes
+synthétiques. Les fichiers SQL restent locaux et les schémas de test sont
+conservés pour la vérification. Ce test mesure une restauration logique
+sur la VM mono-nœud.
+
+```sh
+sh recovery/mysql-restore-drill.sh "backend/target/mysql-restore-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+### Détection d’anomalies et suivi MLflow
+
+Le rejeu compare une référence glissante fondée sur la médiane et le MAD
+avec un modèle Isolation Forest. Les deux méthodes utilisent le taux
+d’erreurs HTTP et le p95 des durées des cinq dernières sondes terminées.
+Deux dépassements consécutifs ouvrent une alerte. Deux observations
+consécutives sous le seuil la ferment.
+
+L’entraînement et le calibrage utilisent deux séries normales synthétiques
+indépendantes. Le rejeu évalue une troisième série normale, trois incidents
+synthétiques et la trace HTTP du test de reprise sur la VM. Le début de
+l’incident réel correspond au début de la première sonde en échec. Le
+délai s’arrête à la fin de la sonde qui confirme l’alerte. Les quatre sondes
+synthétiques fournies au démarrage de chaque rejeu amorcent la fenêtre
+et sont exclues des résultats.
+
+Depuis la racine du dépôt sous PowerShell, adapter le chemin de la trace
+au dossier de sortie du test de reprise.
+
+```powershell
+python -m venv backend/target/mlflow-venv
+$anomalyPython = 'backend/target/mlflow-venv/Scripts/python.exe'
+& $anomalyPython -m pip install --no-compile -r mlops/requirements.txt
+& $anomalyPython mlops/evaluate.py --probe-csv backend/target/recovery/http-probes.csv --output-dir backend/target/anomaly --tracking-db backend/target/anomaly/mlflow.db
+```
+
+`summary.json` compare les délais de détection et les faux épisodes
+d’alerte sur la série normale. `replay.csv` conserve les scores et les
+alertes par sonde. MLflow conserve les paramètres, les résultats des deux
+exécutions et une version candidate du modèle avec ses paramètres de
+score. Ce rejeu mesure le comportement sur un seul incident réel et sert
+à comparer les méthodes hors ligne.
+
+Pour afficher les exécutions et le registre local sur Windows, ouvrir
+`http://127.0.0.1:5000` après avoir lancé l’interface depuis la même console.
+
+```powershell
+$anomalyDb = (Resolve-Path 'backend/target/anomaly/mlflow.db').Path.Replace('\', '/')
+& $anomalyPython -m mlflow ui --backend-store-uri "sqlite:///$anomalyDb" --host 127.0.0.1 --port 5000
+```
+
+### Synthèse d’incident avec Ollama
+
+Dans PowerShell sur Windows, lancer le serveur Ollama en mode local dans
+une console dédiée. Si Ollama tourne déjà dans la barre des tâches,
+quitter cette instance avant de lancer la commande.
+
+```powershell
+$env:OLLAMA_NO_CLOUD = '1'
+ollama serve
+```
+
+Dans une deuxième console, utiliser le journal HTTP et le résumé du rejeu
+correspondant.
+
+```powershell
+ollama pull qwen2.5:0.5b
+python mlops/explain.py --probe-csv backend/target/recovery/http-probes.csv --replay-summary backend/target/anomaly/summary.json --output-dir backend/target/anomaly/incident --require-model
+```
+
+Ollama choisit le fait à mettre en avant et la première vérification du
+[runbook](mlops/runbook.md). Le script extrait les chiffres des preuves,
+vérifie que le rejeu correspond à la même trace et valide la sélection du
+modèle avant d’écrire `incident.md` et `incident.json`. Le rapport indique
+le moteur utilisé. Si Ollama est indisponible, le script produit le rapport
+à partir des preuves et `--require-model` signale cet échec au terminal.
+Ajouter `--release-digest` si le digest du backend a été relevé pendant
+l’incident. Le rapport propose des vérifications en lecture seule.
+
+Jenkins exécute les tests de validation et de repli. Ils peuvent aussi
+être lancés depuis la racine du dépôt.
+
+```powershell
+python -m unittest discover -s mlops
+```
+
+### Rapports générés par les alertes Prometheus
+
+Sur la VM Ubuntu, activer l’option `compose.alerts.yaml` en plus de la
+configuration de surveillance. Alertmanager envoie les événements au
+service `alert-explainer` sur le réseau Compose dédié. Chaque rapport
+consigne l’état, l’empreinte et les horaires de l’alerte. À l’ouverture,
+il inclut la mesure transmise par la règle Prometheus lorsqu’elle est
+disponible. Les livraisons répétées conservent un rapport par état et
+par occurrence. Ollama écoute sur la boucle locale du service et le
+rapport de secours indique quand le modèle est indisponible.
+
+```sh
+alerts_compose() {
+  docker compose -f compose.yaml -f compose.monitoring.yaml -f compose.alerts.yaml "$@"
+}
+
+mkdir -p backend/target/live-alerts
+export ALERT_REPORT_UID=$(id -u) ALERT_REPORT_GID=$(id -g)
+alerts_compose up -d --wait --wait-timeout 180
+alerts_compose exec ollama ollama pull qwen2.5:0.5b
+```
+
+Pour tester `BackendMetricsUnavailable` sur la pile Compose de démonstration,
+arrêter `backend` pendant au moins 90 secondes. Ouvrir le rapport `firing`
+dans `backend/target/live-alerts`, puis relancer le service et attendre le
+rapport `resolved`.
+
+```sh
+alerts_compose stop backend
+# Après vérification du rapport firing
+alerts_compose start backend
 ```
 
 Le pipeline utilise `compose.ci.yaml` avec Compose 2.24.4 ou plus récent.
