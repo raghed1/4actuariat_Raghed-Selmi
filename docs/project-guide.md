@@ -23,7 +23,7 @@ vagrant ssh
 
 ### Ubuntu inside the VM
 
-Go to the checkout of your fork and select the project branch. If the VM needs a fresh checkout, run `git clone -b devops-platform https://github.com/raghed1/4ACTUARIAT-Selmi.git` first. Run the Git commands in a clean checkout so local lab changes are preserved.
+Go to the checkout of your fork and select the project branch. If the VM needs a fresh checkout, run `git clone -b devops-platform https://github.com/raghed1/4actuariat_Raghed-Selmi.git` first. Run the Git commands in a clean checkout so local lab changes are preserved.
 
 ```sh
 git switch devops-platform

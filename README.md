@@ -57,6 +57,15 @@ Le projet simule une application de gestion de projets pour une organisation com
 
 ## Démarrage avec Docker Compose
 
+Le dépôt GitHub est [4actuariat_Raghed-Selmi](https://github.com/raghed1/4actuariat_Raghed-Selmi).
+Le nom demandé `RaghedSelmi_4actuariat_projetdevops` se traduit en minuscules dans le dépôt Docker.
+Compose construit trois images avec des tags distincts.
+
+- `raghed1/raghedselmi_4actuariat_projetdevops:organisations-local`
+- `raghed1/raghedselmi_4actuariat_projetdevops:projects-local`
+- `raghed1/raghedselmi_4actuariat_projetdevops:frontend-local`
+
+
 Le schéma du sujet présente Ubuntu sous VMware. Le projet utilise la VM
 Ubuntu de TP sous **VirtualBox, pilotée par Vagrant**, avec Docker Engine,
 Compose et Jenkins. Depuis CMD, dans le dossier du `Vagrantfile`, exécuter

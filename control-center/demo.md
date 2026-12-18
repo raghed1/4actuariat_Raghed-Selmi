@@ -35,7 +35,7 @@ Conserver les mentions **Historique**, **En direct** et **Non vérifié** dans l
 
 ## Publication et promotion
 
-Le pipeline publie vers Docker Hub uniquement sur `main`, après les étapes de qualité et de sécurité, lorsque `PUBLISH_DOCKER_HUB` est activé. Le job reçoit `DOCKER_HUB_REPOSITORY` au format `compte/préfixe`. Le préfixe prévu est `raghed1/selmiraghed-4actuariat-gestionprojets`. Les images `préfixe-organisations`, `préfixe-projects` et `préfixe-frontend` doivent être accessibles au compte de publication. Ajouter les identifiants Jenkins `docker-hub-publisher`, `release-cosign-private-key`, `release-cosign-public-key` et `release-cosign-password`. Jenkins archive les digests et preuves de vérification après publication.
+Le pipeline publie vers Docker Hub uniquement sur `main`, après les étapes de qualité et de sécurité, lorsque `PUBLISH_DOCKER_HUB` est activé. Le job reçoit `DOCKER_HUB_REPOSITORY` au format `compte/dépôt`. Le dépôt prévu est `raghed1/raghedselmi_4actuariat_projetdevops`. Les tags commencent par `organisations-`, `projects-` ou `frontend-` et contiennent le numéro Jenkins et le commit. Ajouter les identifiants Jenkins `docker-hub-publisher`, `release-cosign-private-key`, `release-cosign-public-key` et `release-cosign-password`. Jenkins archive les digests et preuves de vérification après publication.
 
 Pour la démo GitOps, le script de promotion accepte la révision approuvée de `staging`. Il avance la branche `demo` et refuse un retour en arrière. L’application `gestion-projets-demo` utilise des espaces de noms et secrets distincts. Vérifier le digest et la capacité du cluster, puis synchroniser depuis Argo CD.
 

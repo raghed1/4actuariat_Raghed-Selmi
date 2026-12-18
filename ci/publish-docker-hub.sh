@@ -4,7 +4,7 @@ umask 077
 
 if [ "$#" -ne 4 ] || ! printf '%s\n' "$2" | grep -Eq '^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$' ||
     ! printf '%s\n' "$3" | grep -Eq '^jenkins-[0-9]+-[0-9a-f]{40}$'; then
-    echo 'Usage: sh ci/publish-docker-hub.sh BUNDLE ACCOUNT/REPOSITORY_PREFIX jenkins-BUILD-COMMIT NEW_PROOF_DIRECTORY' >&2
+    echo 'Usage: sh ci/publish-docker-hub.sh BUNDLE ACCOUNT/REPOSITORY jenkins-BUILD-COMMIT NEW_PROOF_DIRECTORY' >&2
     exit 2
 fi
 : "${DOCKERHUB_USERNAME:?Missing Docker Hub username}"
@@ -41,17 +41,18 @@ run_cosign() {
 }
 
 while read -r service image_id _; do
-    suffix=$service
-    if [ "$service" = backend ]; then suffix=organisations; fi
-    repository="docker.io/$2-$suffix"
-    reference="$repository:$3"
+    component=$service
+    if [ "$service" = backend ]; then component=organisations; fi
+    repository="docker.io/$2"
+    tag="$component-$3"
+    reference="$repository:$tag"
     expected=$(tar -xOf "$bundle/$service.tar" index.json | python3 -c 'import json,sys; manifest,=json.load(sys.stdin)["manifests"]; print(manifest["digest"])')
     docker image tag "$image_id" "$reference"
     if ! push_log=$(docker image push "$reference" 2>&1); then
         printf '%s\n' "$push_log" >&2
         exit 1
     fi
-    actual=$(printf '%s\n' "$push_log" | awk -v tag="$3:" '$1 == tag && $2 == "digest:" {print $3}')
+    actual=$(printf '%s\n' "$push_log" | awk -v tag="$tag:" '$1 == tag && $2 == "digest:" {print $3}')
     if [ "$actual" != "$expected" ] || ! printf '%s\n' "$actual" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
         echo "Published $service manifest does not match the scanned OCI archive." >&2
         exit 1

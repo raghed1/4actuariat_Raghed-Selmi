@@ -37,7 +37,7 @@ services:
       start_period: 30s
 
   projects:
-    image: selmiraghed-4actuariat-gestionprojets-projects:${RELEASE_TAG:-local}
+    image: raghed1/raghedselmi_4actuariat_projetdevops:projects-${RELEASE_TAG:-local}
     pull_policy: never
     build: ./services/projects
     environment:
@@ -61,7 +61,7 @@ services:
       start_period: 120s
 
   backend:
-    image: selmiraghed-4actuariat-gestionprojets-organisations:${RELEASE_TAG:-local}
+    image: raghed1/raghedselmi_4actuariat_projetdevops:organisations-${RELEASE_TAG:-local}
     pull_policy: never
     build: ./backend
     environment:
@@ -74,7 +74,7 @@ services:
         condition: service_healthy
 
   frontend:
-    image: selmiraghed-4actuariat-gestionprojets-frontend:${RELEASE_TAG:-local}
+    image: raghed1/raghedselmi_4actuariat_projetdevops:frontend-${RELEASE_TAG:-local}
     pull_policy: never
     build: ./frontend
     ports:

@@ -43,9 +43,9 @@ puis un retour au succès et conserver les numéros de build correspondants.
 
 Les deux analyses SonarQube utilisent les clés `devops-gestion-projets` et
 `devops-gestion-projets-service`. Le jeton doit autoriser ces deux analyses.
-La publication Docker Hub sur main utilise le préfixe
-`raghed1/selmiraghed-4actuariat-gestionprojets` et les suffixes `-organisations`,
-`-projects` et `-frontend`. Le registre local du laboratoire utilise les
+La publication Docker Hub sur main utilise le dépôt
+`raghed1/raghedselmi_4actuariat_projetdevops` et les préfixes de tags `organisations-`,
+`projects-` et `frontend-`. Le registre local du laboratoire utilise les
 références historiques contrôlées par les politiques d’admission.
 
 ## Compose

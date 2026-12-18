@@ -6,7 +6,7 @@ pipeline {
         string(name: 'CI_AGENT_LABEL', defaultValue: 'ubuntu-docker', description: 'Jenkins agent label')
         booleanParam(name: 'USE_FINAL_SONAR_CREDENTIAL', defaultValue: false, description: 'Use the isolated classroom SonarQube credential')
         booleanParam(name: 'PUBLISH_DOCKER_HUB', defaultValue: false, description: 'Publish signed images after a passing main build')
-        string(name: 'DOCKER_HUB_REPOSITORY', defaultValue: 'raghed1/selmiraghed-4actuariat-gestionprojets', description: 'Docker Hub account and repository prefix')
+        string(name: 'DOCKER_HUB_REPOSITORY', defaultValue: 'raghed1/raghedselmi_4actuariat_projetdevops', description: 'Docker Hub account/repository')
     }
 
     triggers {
@@ -115,7 +115,7 @@ pipeline {
                             result=1
                         fi
                         for service in organisations frontend projects; do
-                            docker image rm "selmiraghed-4actuariat-gestionprojets-$service:$RELEASE_TAG" >/dev/null 2>&1 || true
+                            docker image rm "raghed1/raghedselmi_4actuariat_projetdevops:$service-$RELEASE_TAG" >/dev/null 2>&1 || true
                         done
                         trap - EXIT
                         exit "$result"
@@ -128,9 +128,9 @@ pipeline {
                     export E2E_BASE_URL="http://$app_address"
                     npm --prefix frontend run test:e2e
                     stack stop
-                    sh ci/scan-images.sh "selmiraghed-4actuariat-gestionprojets-organisations:$RELEASE_TAG" \
-                        "selmiraghed-4actuariat-gestionprojets-frontend:$RELEASE_TAG" \
-                        "selmiraghed-4actuariat-gestionprojets-projects:$RELEASE_TAG"
+                    sh ci/scan-images.sh "raghed1/raghedselmi_4actuariat_projetdevops:organisations-$RELEASE_TAG" \
+                        "raghed1/raghedselmi_4actuariat_projetdevops:frontend-$RELEASE_TAG" \
+                        "raghed1/raghedselmi_4actuariat_projetdevops:projects-$RELEASE_TAG"
                 '''
             }
             post {
