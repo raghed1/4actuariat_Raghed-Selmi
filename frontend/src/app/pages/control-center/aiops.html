@@ -1,0 +1,94 @@
+@if (snapshot(); as snapshot) {
+  <div class="tools">
+    <div class="toggle">
+      @for (s of snapshot.services; track s.job) {
+        <button [attr.aria-pressed]="selected() === s.job" (click)="selected.set(s.job); selectedTime.set(null)">{{ labels[s.job] }}</button>
+      }
+    </div>
+    <span>Prometheus · {{ snapshot.observedAt * 1000 | date:'dd/MM HH:mm:ss' }} · toutes les 15 s</span>
+    <button class="export" (click)="exportEvidence()">Exporter la preuve ↓</button>
+  </div>
+  @if (service(); as s) {
+    <div class="grid">
+      <article class="plot">
+        <header><h3>Score Isolation Forest</h3><b [attr.data-state]="s.state">{{ labels[s.state] }}</b></header>
+        <p>30 dernières minutes · score de 0 à 1 · deux dépassements consécutifs pour confirmer</p>
+        <div class="graph" role="img" aria-label="Évolution du score sur trente minutes, seuil en pointillés">
+          @for (p of chart(); track p.time) {
+            <i [class.high]="p.score > s.model.threshold" [class.active]="p.time === point()?.time"
+               [style.left.%]="p.x" [style.height.%]="p.score * 100"
+               (mouseenter)="selectedTime.set(p.time)"></i>
+          }
+          <div class="threshold" [style.bottom.%]="s.model.threshold * 100"><span>Seuil {{ s.model.threshold | number:'1.3-3' }}</span></div>
+        </div>
+        <div class="axis"><span>−30 min</span><span>−15 min</span><span>Maintenant</span></div>
+        @if (point(); as sample) {
+          <input type="range" min="0" [max]="s.points.length - 1" [value]="s.points.indexOf(sample)" aria-label="Explorer les mesures"
+            (input)="selectedTime.set(s.points[+$any($event.target).value].time)">
+          <div class="readings">
+            <div>Mesure<strong>{{ sample.time * 1000 | date:'HH:mm:ss' }}</strong></div>
+            <div>Score<strong>{{ sample.score | number:'1.3-3' }}</strong></div>
+            <div>CPU<strong>{{ sample.cpu | number:'1.1-2' }} %</strong></div>
+            <div>Tas JVM<strong>{{ sample.heap | number:'1.1-1' }} Mio</strong></div>
+          </div>
+          <button class="reset" (click)="selectedTime.set(null)">Suivre la dernière mesure</button>
+          <details>
+            <summary>Épisodes confirmés sur la période ({{ episodes().length }})</summary>
+            @for (event of episodes(); track event.start) {
+              <button (click)="selectedTime.set(event.start)">
+                {{ event.start * 1000 | date:'HH:mm:ss' }} – {{ event.end * 1000 | date:'HH:mm:ss' }} · pic {{ event.peak | number:'1.3-3' }}
+              </button>
+            } @empty { <p>Aucun épisode confirmé parmi les points reçus.</p> }
+          </details>
+        } @else { <p>En attente de mesures postérieures à la calibration.</p> }
+      </article>
+      <article>
+        <header><h3>Budget d’erreur</h3><b [attr.data-state]="s.slo.state">{{ labels[s.slo.state] }}</b></header>
+        <p>Objectif de démonstration · {{ s.slo.target }} % sans erreur 5xx sur 5 min</p>
+        @if (s.slo.remaining !== null) {
+          <div class="big">{{ s.slo.remaining | number:'1.0-1' }} %</div>
+          <progress max="100" [value]="s.slo.remaining" aria-label="Budget restant"></progress>
+          <p>Budget restant · une valeur négative indique un dépassement.</p>
+        } @else { <p class="note">Le calcul exige au moins 100 requêtes estimées et 18 collectes réussies sur 20.</p> }
+        <dl>
+          <dt>Requêtes estimées</dt><dd>{{ (s.slo.requests | number:'1.0-1') ?? '—' }}</dd>
+          <dt>Erreurs 5xx estimées</dt><dd>{{ (s.slo.errors | number:'1.0-1') ?? '—' }}</dd>
+          <dt>Sans erreur 5xx</dt><dd>{{ s.slo.success === null ? '—' : (s.slo.success | number:'1.2-2') + ' %' }}</dd>
+          <dt>Latence p95</dt><dd>{{ s.p95 === null ? '—' : (s.p95 | number:'1.0-1') + ' ms' }}</dd>
+        </dl>
+      </article>
+      <article>
+        <header><h3>Diagnostic guidé</h3><b>Lecture seule</b></header>
+        <p class="note">
+          @if (s.slo.state === 'breach') { Examiner les erreurs HTTP et les déploiements récents avant toute intervention. }
+          @else if (s.state === 'unavailable') { Vérifier les cibles Prometheus et la collecte des métriques JVM. }
+          @else if (s.state === 'anomaly' || drifted()) { Comparer la charge et la mémoire avec la référence. Vérifier la latence et les erreurs avant de conclure à une panne. }
+          @else if (s.state === 'watch') { Attendre la prochaine collecte pour confirmer ou écarter le dépassement. }
+          @else { Aucun dépassement confirmé. Contrôler séparément le budget d’erreur. }
+        </p>
+        <h4>Dérive des ressources</h4>
+        @if (s.drift; as d) {
+          <p>CPU {{ d[0] | number:'1.1-1' }} · Tas JVM {{ d[1] | number:'1.1-1' }} · {{ drifted() ? 'Écart à examiner' : 'Écart limité' }}</p>
+          <p>Distance entre médianes en unités robustes sur 12 points consécutifs. Seuil indicatif de 3.</p>
+        } @else { <p>En attente de 12 mesures consécutives.</p> }
+        <a routerLink="/devops/monitoring">Examiner les métriques →</a>
+      </article>
+      <article>
+        <header><h3>MLflow · v{{ s.model.version }}</h3><b>Candidat</b></header>
+        <p>Observation seule · aucune décision de déploiement</p>
+        <dl>
+          <dt>Entraînement</dt><dd>{{ s.model.train }} points</dd>
+          <dt>Calibration</dt><dd>{{ s.model.calibration }} points</dd>
+          <dt>Fin de calibration</dt><dd>{{ s.model.cutoff * 1000 | date:'dd/MM HH:mm' }}</dd>
+        </dl>
+        <details><summary>Traçabilité du modèle</summary>
+          <p>Exécution MLflow</p><code>{{ s.model.run }}</code>
+          <p>SHA-256 des données</p><code>{{ s.model.dataset }}</code>
+        </details>
+        <a routerLink="/devops/recovery">Comparer les essais historiques →</a>
+      </article>
+    </div>
+  }
+} @else {
+  <article role="status">{{ snapshot() === null ? 'Collecteur AIOps indisponible ou données périmées. Nouvelle tentative automatique.' : 'Connexion au collecteur AIOps…' }}</article>
+}

@@ -19,6 +19,16 @@ def delivery(status="firing"):
 
 
 class AlertWebhookTests(unittest.TestCase):
+    def test_budget_alerts_preserve_service_and_ratio(self):
+        for service in ("Backend", "Projects"):
+            item = delivery()
+            item["alerts"][0]["labels"]["alertname"] = service + "ErrorBudgetExhausted"
+            item["alerts"][0]["annotations"]["observed_value"] = "0.025"
+            report, = parse_alerts(item)
+            self.assertIn(service.lower(), report["context"].lower())
+            self.assertEqual(report["observed_value"], 0.025)
+            self.assertEqual(report["rule_threshold"], 0.01)
+
     def test_only_known_evidence_reaches_the_report(self):
         firing, = parse_alerts(delivery())
         self.assertEqual(firing["observed_value"], 0)

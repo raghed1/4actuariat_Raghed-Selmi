@@ -69,6 +69,22 @@ class ControlCenterController {
         }
     }
 
+    @GetMapping("/aiops")
+    JsonNode aiops() {
+        try {
+            var snapshot = client.read("aiops", "/snapshot");
+            var observed = snapshot.path("observedAt").asLong(0);
+            var age = java.time.Instant.now().getEpochSecond() - observed;
+            if (age < 0 || age >= 60 || !snapshot.path("services").isArray()
+                    || snapshot.path("services").size() != 2) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+            }
+            return snapshot;
+        } catch (ControlCenterClient.IntegrationFailure ex) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Collecteur AIOps indisponible.");
+        }
+    }
+
     @GetMapping("/builds/{number}")
     ControlCenterData build(@PathVariable int number) {
         if (number <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Numéro de build invalide.");

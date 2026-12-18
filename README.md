@@ -4,6 +4,7 @@ Le [guide du projet](docs/project-guide.md) couvre le lancement, l’architectur
 et l’état des vérifications. Le [guide des scénarios](docs/test-scenarios.md)
 détaille les commandes, les résultats attendus et les preuves à conserver.
 Le [guide des microservices](docs/microservices.md) explique la séparation des données et la migration d’une pile existante.
+Le [guide AIOps et fiabilité](docs/aiops.md) décrit les modèles MLflow, la détection en direct et le budget d’erreur.
 
 Ce dépôt contient deux services métier **Spring Boot** et un frontend **Angular** utilisés dans le cadre du module **DevOps**.
 Il sert de support pratique pour mettre en œuvre un pipeline Jenkins basé sur l'intégration continue (CI) et la livraison continue (CD).

@@ -23,7 +23,7 @@
   <section class="workspace" aria-label="DevOps Control Center">
     <header class="section-heading">
       <div><h2>{{ current().label }}</h2><p>{{ current().hint }}</p></div>
-      @if (evidence(); as catalog) {
+      @if (section() !== 'aiops' && evidence(); as catalog) {
         <span class="muted evidence-date">Catalogue du {{ catalog.generatedAt | date:'dd/MM/yyyy' }}</span>
       }
     </header>
@@ -32,6 +32,7 @@
     }
 
     @switch (section()) {
+      @case ('aiops') { <app-aiops /> }
       @case ('overview') {
         <div class="summary-grid">
           <article class="summary platform-summary" [attr.data-state]="platformHealth()">

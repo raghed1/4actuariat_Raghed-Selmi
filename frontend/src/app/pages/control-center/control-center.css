@@ -13,8 +13,8 @@ a:hover, .text-button:hover { text-decoration: underline; }
 .lab-link:hover { background: #5e55d5; }
 .refresh { color: #eaf0fd; background: #23375b; box-shadow: inset 0 0 0 1px #49608b; white-space: nowrap; }
 .refresh:hover { background: #2d456f; }
-.center-nav { display: flex; gap: 8px; padding: 8px 34px; overflow-x: auto; background: white; border-bottom: 1px solid var(--line); }
-.center-nav a { flex: none; padding: 8px 10px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+.center-nav { display: flex; gap: 6px; padding: 8px 34px; overflow-x: auto; flex-wrap: wrap; background: white; border-bottom: 1px solid var(--line); }
+.center-nav a { flex: none; padding: 8px 6px; border-radius: 7px; font-size: 13px; color: var(--muted); }
 .center-nav a.selected { color: #302895; background: #eae9fb; }
 .control-center :focus-visible { outline: 2px solid #7569eb; outline-offset: -2px; }
 .workspace { max-width: 1560px; margin: auto; padding: 23px 34px 42px; display: grid; gap: 18px; }

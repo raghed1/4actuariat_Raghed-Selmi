@@ -71,3 +71,32 @@ groups:
           summary: "Projects p95 request latency exceeds 500 ms"
           description: "Compare request load, recent deployment and database response times."
           observed_value: '{{ printf "%.6f" $value }}'
+  - name: service-slo
+    rules:
+      - record: service:http_5xx_ratio:5m
+        expr: |
+          (
+            sum by(job)(increase(http_server_requests_seconds_count{job=~"backend|projects",uri!~"/actuator.*",status=~"5.."}[5m]))
+            / sum by(job)(increase(http_server_requests_seconds_count{job=~"backend|projects",uri!~"/actuator.*"}[5m]))
+          )
+          and sum by(job)(increase(http_server_requests_seconds_count{job=~"backend|projects",uri!~"/actuator.*"}[5m])) >= 100
+          and min by(job)(sum_over_time(up{job=~"backend|projects"}[5m])) >= 18
+          and min by(job)(up{job=~"backend|projects"}) == 1
+      - alert: BackendErrorBudgetExhausted
+        expr: service:http_5xx_ratio:5m{job="backend"} > 0.01
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Backend exceeded its 5-minute error budget"
+          description: "Inspect HTTP 5xx responses and recent deployments."
+          observed_value: '{{ printf "%.6f" $value }}'
+      - alert: ProjectsErrorBudgetExhausted
+        expr: service:http_5xx_ratio:5m{job="projects"} > 0.01
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Projects exceeded its 5-minute error budget"
+          description: "Inspect HTTP 5xx responses and recent deployments."
+          observed_value: '{{ printf "%.6f" $value }}'

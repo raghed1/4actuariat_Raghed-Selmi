@@ -27,6 +27,7 @@ class ControlCenterControllerTest {
         for (var id : new String[]{"jenkins", "sonar", "prometheus", "alertmanager", "grafana", "kubernetes"}) {
             environment.setProperty("control-center." + id + ".url", "http://127.0.0.1:" + upstream.getAddress().getPort());
         }
+        environment.setProperty("control-center.aiops.url", "http://127.0.0.1:" + upstream.getAddress().getPort());
         var client = new ControlCenterClient(environment, JsonMapper.builder().findAndAddModules().build());
         mvc = MockMvcBuilders.standaloneSetup(new ControlCenterController(client, new PipelineView(client), new PlatformView(client))).build();
     }
@@ -34,6 +35,20 @@ class ControlCenterControllerTest {
     @AfterEach
     void stop() {
         upstream.stop(0);
+    }
+
+    @Test
+    void rejectsStaleInference() throws Exception {
+        when("/snapshot", "{\"observedAt\":1,\"services\":[{},{}]}");
+        mvc.perform(get("/control-center/aiops")).andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void readsLatestInference() throws Exception {
+        when("/snapshot", "{\"observedAt\":" + java.time.Instant.now().getEpochSecond()
+                + ",\"services\":[{\"job\":\"backend\"},{\"job\":\"projects\"}]}");
+        mvc.perform(get("/control-center/aiops")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.services[1].job").value("projects"));
     }
 
     @Test

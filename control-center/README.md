@@ -1,6 +1,7 @@
 # DevOps Control Center
 
-Ouvrir `/devops` dans l’application. Le menu donne accès à neuf pages.
+Ouvrir `/devops` dans l’application. Le menu donne accès à dix pages.
+La page [AIOps & fiabilité](../docs/aiops.md) suit les modèles candidats et le budget d’erreur de chaque service.
 Le [parcours de démonstration](demo.md) regroupe les écrans et les preuves à présenter.
 **Validation Lab** regroupe les vérifications par catégorie et permet
 d’ouvrir une preuve par URL. Les résultats importés portent la mention

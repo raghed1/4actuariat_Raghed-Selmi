@@ -2,3 +2,5 @@
 /security-reports/
 /release-images/
 /services/projects/target/
+/output/shadow/
+/output/verification/

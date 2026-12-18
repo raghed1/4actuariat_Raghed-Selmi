@@ -31,6 +31,10 @@ RULES = {
                                     "api_route"),
 }
 RULES.update({
+    "BackendErrorBudgetExhausted": AlertRule("Backend exceeded its five-minute error budget",
+                                             "HTTP 5xx ratio", "ratio", 0.01, "release_history"),
+    "ProjectsErrorBudgetExhausted": AlertRule("Projects exceeded its five-minute error budget",
+                                              "HTTP 5xx ratio", "ratio", 0.01, "release_history"),
     "ProjectsMetricsUnavailable": AlertRule("Projects scrape unavailable", "up", "flag", 0, "backend_readiness"),
     "ProjectsHighErrorRate": AlertRule("Projects 5xx ratio exceeded 5%", "HTTP 5xx ratio", "ratio", 0.05, "release_history"),
     "ProjectsHighLatency": AlertRule("Projects p95 exceeded 500 ms", "Projects p95 latency", "seconds", 0.5, "api_route"),

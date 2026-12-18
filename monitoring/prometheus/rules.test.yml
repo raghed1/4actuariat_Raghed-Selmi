@@ -90,3 +90,58 @@ tests:
               summary: "Prometheus cannot scrape the Projects service"
               description: "Check the Spring container and its internal management port 8082."
               observed_value: "0.000000"
+
+  - interval: 15s
+    input_series:
+      - series: 'up{job="backend"}'
+        values: '1+0x27'
+      - series: 'http_server_requests_seconds_count{job="backend",status="200"}'
+        values: '0+98x27'
+      - series: 'http_server_requests_seconds_count{job="backend",status="500"}'
+        values: '0+2x27'
+    alert_rule_test:
+      - eval_time: 4m30s
+        alertname: BackendErrorBudgetExhausted
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: BackendErrorBudgetExhausted
+        exp_alerts:
+          - exp_labels:
+              job: backend
+              severity: warning
+            exp_annotations:
+              summary: "Backend exceeded its 5-minute error budget"
+              description: "Inspect HTTP 5xx responses and recent deployments."
+              observed_value: "0.020000"
+  - interval: 15s
+    input_series:
+      - series: 'up{job="projects"}'
+        values: '1+0x27'
+      - series: 'http_server_requests_seconds_count{job="projects",status="200"}'
+        values: '0+98x27'
+      - series: 'http_server_requests_seconds_count{job="projects",status="500"}'
+        values: '0+2x27'
+    alert_rule_test:
+      - eval_time: 4m30s
+        alertname: ProjectsErrorBudgetExhausted
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: ProjectsErrorBudgetExhausted
+        exp_alerts:
+          - exp_labels:
+              job: projects
+              severity: warning
+            exp_annotations:
+              summary: "Projects exceeded its 5-minute error budget"
+              description: "Inspect HTTP 5xx responses and recent deployments."
+              observed_value: "0.020000"
+  - interval: 15s
+    input_series:
+      - series: 'up{job="projects"}'
+        values: '1+0x27'
+      - series: 'http_server_requests_seconds_count{job="projects",status="500"}'
+        values: '0+1x27'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ProjectsErrorBudgetExhausted
+        exp_alerts: []

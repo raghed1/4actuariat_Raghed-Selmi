@@ -1,0 +1,29 @@
+services:
+  backend:
+    environment:
+      CONTROL_CENTER_AIOPS_URL: http://aiops:8091
+  aiops:
+    image: python:3.12-slim
+    command: ["python", "-B", "/app/live.py"]
+    user: "65534:65534"
+    read_only: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+    volumes:
+      - ./mlops:/app:ro
+      - type: bind
+        source: ./output/shadow/candidate.json
+        target: /model/candidate.json
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8091/snapshot', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s

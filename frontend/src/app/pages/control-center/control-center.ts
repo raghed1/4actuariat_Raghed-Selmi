@@ -3,6 +3,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { Aiops } from './aiops';
 import { Benchmark, ControlCenterService, DataTable, Evidence, Integration, Metric, integrationNames } from './control-center.service';
 
 const NAVIGATION = [
@@ -11,6 +12,7 @@ const NAVIGATION = [
   { id: 'security', label: 'Sécurité', hint: 'Qualité du code, inventaires logiciels et admission des images.' },
   { id: 'gitops', label: 'Kubernetes & GitOps', hint: 'État du cluster, ressources Kubernetes et synchronisation Argo CD.' },
   { id: 'monitoring', label: 'Monitoring', hint: 'Métriques Prometheus et alertes actuellement actives.' },
+  { id: 'aiops', label: 'AIOps & fiabilité', hint: 'Détection des écarts de ressources et impact observé sur les requêtes HTTP.' },
   { id: 'validation', label: 'Validation Lab', hint: 'Rechercher une vérification et consulter ses preuves.' },
   { id: 'delivery', label: 'Canary & k6', hint: 'Décisions de déploiement progressif et mesures de performance.' },
   { id: 'recovery', label: 'Recovery & AIOps', hint: 'Résultats de reprise, restauration et évaluation des détecteurs.' },
@@ -21,7 +23,7 @@ type Section = (typeof NAVIGATION)[number]['id'];
 const SOURCES: Record<Section, string[]> = {
   overview: Object.keys(integrationNames), ci: ['jenkins', 'sonar'], security: ['sonar', 'jenkins'],
   gitops: ['kubernetes', 'argo'], monitoring: ['prometheus', 'alertmanager', 'grafana'], validation: [],
-  delivery: ['kubernetes', 'argo'], recovery: [], operations: [],
+  delivery: ['kubernetes', 'argo'], recovery: [], operations: [], aiops: [],
 };
 
 const INTEGRATION_PAGES: Record<string, Section> = {
@@ -31,7 +33,7 @@ const INTEGRATION_PAGES: Record<string, Section> = {
 
 @Component({
   selector: 'app-control-center',
-  imports: [RouterLink, DatePipe, DecimalPipe, NgTemplateOutlet],
+  imports: [Aiops, RouterLink, DatePipe, DecimalPipe, NgTemplateOutlet],
   templateUrl: './control-center.html',
   styleUrls: ['./control-center-dashboard.css', './control-center-detail.css', './control-center.css'],
 })
