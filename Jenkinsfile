@@ -80,6 +80,12 @@ pipeline {
             }
         }
 
+        stage('Test release safeguards') {
+            steps {
+                sh 'python3 -m unittest discover -s ci -v'
+            }
+        }
+
         stage('Test and scan container images') {
             steps {
                 dir('security-reports') {

@@ -17,6 +17,15 @@ test -s "$COSIGN_PUBLIC_KEY"
 
 scripts=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 bundle=$(CDPATH='' cd -- "$1" && pwd)
+# Historic two-image archives can still be inspected, never published as a split release.
+for component in backend frontend projects; do
+    for artifact in "$component.tar" "$component.image.txt"; do
+        if [ ! -s "$bundle/$artifact" ]; then
+            echo "Incomplete release: missing or empty $artifact" >&2
+            exit 1
+        fi
+    done
+done
 proof=$4
 test ! -e "$proof"
 work=$(mktemp -d -- "$proof.tmp.XXXXXXXX")

@@ -2,6 +2,14 @@
 
 Ouvrir le Control Center depuis le menu de l’application. Commencer par la vue globale, puis ouvrir les preuves détaillées dans le Validation Lab.
 
+Pour vérifier les connexions avant la démonstration, remplacer l’adresse par celle du frontend et exécuter depuis la racine du dépôt
+
+```sh
+python control-center/check_live.py http://127.0.0.1:18090 > sources.json
+```
+
+Le rapport conserve les sept observations horodatées lorsqu’elles sont disponibles. Le programme renvoie 1 si une source requise ne répond pas en direct. Pour une démonstration partielle, ajouter par exemple `--require prometheus grafana alertmanager` avant la redirection. Les autres sources restent visibles dans le rapport. Une connexion réussie peut signaler un état critique. Vérifier séparément le champ `health` et la révision du build affiché.
+
 | Passage | Écran à montrer | Preuve attendue |
 | --- | --- | --- |
 | 1 | Vue d’ensemble | Distinguer les états des intégrations en direct du catalogue historique. |
