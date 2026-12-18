@@ -7,6 +7,21 @@
     "from": "now-30m",
     "to": "now"
   },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Service Spring Boot",
+        "type": "custom",
+        "query": "Organisations : backend, Projets : projects",
+        "current": {"text": "Organisations", "value": "backend"},
+        "options": [
+          {"text": "Organisations", "value": "backend", "selected": true},
+          {"text": "Projets", "value": "projects", "selected": false}
+        ]
+      }
+    ]
+  },
   "panels": [
     {
       "id": 10,
@@ -66,7 +81,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "up{job=\"backend\"}"
+          "expr": "up{job=\"$service\"}"
         }
       ],
       "description": "Disponibilité de la cible Prometheus.",
@@ -121,7 +136,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_server_requests_seconds_count{job=\"backend\"}[5m]))"
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"$service\"}[5m]))"
         }
       ],
       "description": "Moyenne glissante sur cinq minutes.",
@@ -180,7 +195,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"backend\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{job=\"backend\"}[5m]))"
+          "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"$service\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{job=\"$service\"}[5m]))"
         }
       ],
       "description": "Alerte au-delà de 5 % avec le volume requis.",
@@ -239,7 +254,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"backend\"}[5m])))"
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$service\"}[5m])))"
         }
       ],
       "description": "Alerte au-delà de 500 ms avec le volume requis.",
@@ -282,7 +297,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "up{job=\"backend\"}"
+          "expr": "up{job=\"$service\"}"
         }
       ]
     },
@@ -313,7 +328,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_server_requests_seconds_count{job=\"backend\"}[5m]))"
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"$service\"}[5m]))"
         }
       ]
     },
@@ -344,7 +359,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"backend\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{job=\"backend\"}[5m]))"
+          "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"$service\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_server_requests_seconds_count{job=\"$service\"}[5m]))"
         }
       ]
     },
@@ -375,7 +390,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"backend\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$service\"}[5m])))",
           "legendFormat": "p95"
         },
         {
@@ -384,7 +399,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"backend\"}[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"$service\"}[5m])))",
           "legendFormat": "p99"
         }
       ]
@@ -420,7 +435,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * avg(process_cpu_usage{job=\"backend\"})"
+          "expr": "100 * avg(process_cpu_usage{job=\"$service\"})"
         }
       ]
     },
@@ -455,7 +470,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(jvm_memory_used_bytes{job=\"backend\"})"
+          "expr": "sum(jvm_memory_used_bytes{job=\"$service\"})"
         }
       ]
     }

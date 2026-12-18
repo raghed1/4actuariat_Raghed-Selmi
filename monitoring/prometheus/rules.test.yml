@@ -70,3 +70,23 @@ tests:
               summary: "Backend p95 request latency exceeds 500 ms"
               description: "Compare request load, recent deployment and database response times."
               observed_value: "0.950000"
+
+  - interval: 15s
+    input_series:
+      - series: 'up{job="projects",instance="projects:8082"}'
+        values: '1 0+0x8'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: ProjectsMetricsUnavailable
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: ProjectsMetricsUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: projects
+              instance: projects:8082
+              severity: critical
+            exp_annotations:
+              summary: "Prometheus cannot scrape the Projects service"
+              description: "Check the Spring container and its internal management port 8082."
+              observed_value: "0.000000"

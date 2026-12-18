@@ -1,11 +1,18 @@
+{{- define "gestion.javaWorkload" }}
+{{- $role := .role }}
+{{- $app := .app }}
+{{- $database := .database }}
+{{- $dbHost := .dbHost }}
+{{- with .root }}
+{{- $name := printf "%s-%s" .Release.Name $role }}
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-backend
+  name: {{ $name }}
 spec:
   selector:
     app.kubernetes.io/instance: {{ .Release.Name }}
-    app.kubernetes.io/component: backend
+    app.kubernetes.io/component: {{ $role }}
   ports:
     - name: http
       port: 8080
@@ -15,18 +22,18 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}-backend
+  name: {{ $name }}
 spec:
   replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/instance: {{ .Release.Name }}
-      app.kubernetes.io/component: backend
+      app.kubernetes.io/component: {{ $role }}
   template:
     metadata:
       labels:
         app.kubernetes.io/instance: {{ .Release.Name }}
-        app.kubernetes.io/component: backend
+        app.kubernetes.io/component: {{ $role }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -38,7 +45,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: wait-for-mysql
-          image: {{ include "gestion.image" .Values.backend.image | quote }}
+          image: {{ include "gestion.image" $app.image | quote }}
           securityContext: {{- include "gestion.restricted" . | nindent 12 }}
           command:
             - sh
@@ -52,10 +59,10 @@ spec:
               exit 1
           env:
             - name: MYSQL_HOST
-              value: {{ include "gestion.mysqlHost" . | quote }}
+              value: {{ $dbHost | quote }}
       containers:
-        - name: backend
-          image: {{ include "gestion.image" .Values.backend.image | quote }}
+        - name: {{ $role }}
+          image: {{ include "gestion.image" $app.image | quote }}
           securityContext: {{- include "gestion.restricted" . | nindent 12 }}
           ports:
             - name: http
@@ -63,19 +70,23 @@ spec:
             - name: management
               containerPort: 8082
           env:
+            {{- if and (eq $role "backend") .Values.projects.enabled }}
+            - name: PROJECTS_SERVICE_URL
+              value: 'http://{{ .Release.Name }}-projects:8080'
+            {{- end }}
             - name: JAVA_TOOL_OPTIONS
               value: '-XX:MaxRAMPercentage=60 -XX:ActiveProcessorCount=2'
             - name: SPRING_DATASOURCE_URL
-              value: 'jdbc:mysql://{{ include "gestion.mysqlHost" . }}:3306/{{ .Values.mysql.database }}'
+              value: 'jdbc:mysql://{{ $dbHost }}:3306/{{ $database }}'
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.backend.existingSecret }}
+                  name: {{ $app.existingSecret }}
                   key: username
             - name: SPRING_DATASOURCE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.backend.existingSecret }}
+                  name: {{ $app.existingSecret }}
                   key: password
           startupProbe:
             tcpSocket:
@@ -104,3 +115,30 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 128Mi
+{{- end }}
+{{- end }}
+{{ include "gestion.javaWorkload" (dict "root" . "role" "backend" "app" .Values.backend "database" .Values.mysql.database "dbHost" (include "gestion.mysqlHost" .)) }}
+{{- if .Values.projects.enabled }}
+---
+{{ include "gestion.javaWorkload" (dict "root" . "role" "projects" "app" .Values.projects "database" .Values.projects.mysql.database "dbHost" (printf "%s-projects-db.%s.svc" .Release.Name .Values.mysql.namespace)) }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-projects-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: projects
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ .Release.Name }}
+              app.kubernetes.io/component: backend
+      ports:
+        - protocol: TCP
+          port: 8080
+{{- end }}

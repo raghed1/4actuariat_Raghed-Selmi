@@ -1,9 +1,9 @@
-package tn.esprit.backend.controller;
+package tn.esprit.projects.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.backend.entity.ProjetDetaille;
-import tn.esprit.backend.service.IProjetDetailleService;
+import tn.esprit.projects.entity.ProjetDetaille;
+import tn.esprit.projects.service.IProjetDetailleService;
 
 import java.util.List;
 

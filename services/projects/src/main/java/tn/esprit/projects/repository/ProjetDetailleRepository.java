@@ -1,7 +1,7 @@
-package tn.esprit.backend.repository;
+package tn.esprit.projects.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import tn.esprit.backend.entity.ProjetDetaille;
+import tn.esprit.projects.entity.ProjetDetaille;
 
 import java.util.List;
 

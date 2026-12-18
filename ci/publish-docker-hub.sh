@@ -23,7 +23,7 @@ work=$(mktemp -d -- "$proof.tmp.XXXXXXXX")
 work=$(CDPATH='' cd -- "$work" && pwd)
 mkdir "$work/docker" "$work/proof"
 export DOCKER_CONFIG="$work/docker"
-trap 'rm -f "$DOCKER_CONFIG/config.json" "$work/signing-config.json" "$work/proof/backend.cosign.json" "$work/proof/frontend.cosign.json" "$work/proof/images.tsv"; rmdir "$work/proof" "$work/docker" "$work" 2>/dev/null || true' EXIT
+trap 'rm -f "$DOCKER_CONFIG/config.json" "$work/signing-config.json" "$work/proof/backend.cosign.json" "$work/proof/frontend.cosign.json" "$work/proof/projects.cosign.json" "$work/proof/images.tsv"; rmdir "$work/proof" "$work/docker" "$work" 2>/dev/null || true' EXIT
 
 images=$(sh "$scripts/load-release-images.sh" "$bundle")
 printf '%s\n' "$DOCKERHUB_TOKEN" | docker login docker.io --username "$DOCKERHUB_USERNAME" --password-stdin
@@ -41,7 +41,9 @@ run_cosign() {
 }
 
 while read -r service image_id _; do
-    repository="docker.io/$2-$service"
+    suffix=$service
+    if [ "$service" = backend ]; then suffix=organisations; fi
+    repository="docker.io/$2-$suffix"
     reference="$repository:$3"
     expected=$(tar -xOf "$bundle/$service.tar" index.json | python3 -c 'import json,sys; manifest,=json.load(sys.stdin)["manifests"]; print(manifest["digest"])')
     docker image tag "$image_id" "$reference"

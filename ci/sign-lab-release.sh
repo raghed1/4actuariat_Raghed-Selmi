@@ -28,7 +28,7 @@ if [ -e "$proof" ]; then
 fi
 images=$(sh "$scripts/load-release-images.sh" "$bundle")
 staging=$(mktemp -d -- "$proof.tmp.XXXXXXXX")
-trap 'rm -f -- "$staging/backend.cosign.json" "$staging/backend.digest.txt" "$staging/frontend.cosign.json" "$staging/frontend.digest.txt" "$staging/cosign.pub" "$staging/signing-config.json"; rmdir -- "$staging"' EXIT
+trap 'rm -f -- "$staging/backend.cosign.json" "$staging/backend.digest.txt" "$staging/frontend.cosign.json" "$staging/frontend.digest.txt" "$staging/projects.cosign.json" "$staging/projects.digest.txt" "$staging/cosign.pub" "$staging/signing-config.json"; rmdir -- "$staging"' EXIT
 docker run --rm --network none --user "$(id -u):$(id -g)" \
     --mount "type=bind,source=$staging,target=/proof" "$cosign" \
     signing-config create --out /proof/signing-config.json

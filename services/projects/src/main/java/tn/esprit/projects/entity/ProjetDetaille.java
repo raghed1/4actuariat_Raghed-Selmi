@@ -1,6 +1,5 @@
-package tn.esprit.backend.entity;
+package tn.esprit.projects.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,7 +22,6 @@ public class ProjetDetaille {
 
     private LocalDate dateDebut;
 
-    @JsonIgnore
     @ManyToOne
     private Projet projet;
 }

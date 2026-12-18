@@ -7,8 +7,11 @@ case "${1:-staging}" in
     demo) app_namespace=gestion-projets-demo; db_namespace=gestion-projets-demo-data ;;
     *) echo 'Usage: sh infra/helm/prepare-lab-secrets.sh [staging|demo]' >&2; exit 2 ;;
 esac
-db_secret=gestion-projets-mysql
-app_secret=gestion-projets-database
+case "${2:-organization}" in
+    organization) db_secret=gestion-projets-mysql; app_secret=gestion-projets-database; app_user=project_app ;;
+    projects) db_secret=gestion-projets-projects-mysql; app_secret=gestion-projets-projects-database; app_user=projects_app ;;
+    *) echo 'Usage: sh infra/helm/prepare-lab-secrets.sh [staging|demo] [organization|projects]' >&2; exit 2 ;;
+esac
 scratch=$(mktemp -d)
 trap 'rm -f "$scratch/username" "$scratch/password" "$scratch/root-password"; rmdir "$scratch"' EXIT
 
@@ -19,7 +22,7 @@ kube create namespace "$db_namespace" --dry-run=client -o yaml | kube apply -f -
 kube label namespace "$db_namespace" pod-security.kubernetes.io/enforce=restricted --overwrite
 
 if [ -z "$(kube -n "$db_namespace" get secret "$db_secret" --ignore-not-found -o name)" ]; then
-    printf '%s' project_app > "$scratch/username"
+    printf '%s' "$app_user" > "$scratch/username"
     openssl rand -hex 24 | tr -d '\n' > "$scratch/password"
     openssl rand -hex 32 | tr -d '\n' > "$scratch/root-password"
     test -s "$scratch/password"

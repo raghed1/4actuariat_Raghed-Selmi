@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ProjetDetailleService } from '../../services/projet-detaille.service';
 import { ProjetService } from '../../services/projet.service';
@@ -19,6 +20,7 @@ export class ProjetsDetaillesComponent implements OnInit {
   projetsDetailles = signal<ProjetDetaille[]>([]);
   projets = signal<Projet[]>([]);
   showForm = signal(false);
+  error = signal('');
   editMode = signal(false);
   selectedProjetId = signal<number | null>(null);
   current = signal<ProjetDetaille>({
@@ -27,8 +29,18 @@ export class ProjetsDetaillesComponent implements OnInit {
 
   ngOnInit() { this.load(); this.loadProjets(); }
 
-  load() { this.service.getAll().subscribe(data => this.projetsDetailles.set(data)); }
-  loadProjets() { this.projetService.getAll().subscribe(data => this.projets.set(data)); }
+  load() {
+    this.service.getAll().subscribe({
+      next: data => { this.projetsDetailles.set(data); this.error.set(''); },
+      error: error => this.showError(error),
+    });
+  }
+  loadProjets() {
+    this.projetService.getAll().subscribe({
+      next: data => this.projets.set(data),
+      error: error => this.showError(error),
+    });
+  }
 
   openAdd() {
     this.current.set({ description: '', technologie: '', coutProvisoire: 0, dateDebut: '' });
@@ -52,12 +64,28 @@ export class ProjetsDetaillesComponent implements OnInit {
     const obs = this.editMode()
       ? this.service.update(payload)
       : this.service.add(payload);
-    obs.subscribe(() => { this.load(); this.cancel(); });
+    obs.subscribe({
+      next: () => { this.load(); this.cancel(); },
+      error: error => this.showError(error),
+    });
   }
 
   delete(id: number) {
     if (confirm('Supprimer ce projet détaillé ?'))
-      this.service.delete(id).subscribe(() => this.load());
+      this.service.delete(id).subscribe({
+        next: () => this.load(),
+        error: error => this.showError(error),
+      });
+  }
+
+  private showError(error: HttpErrorResponse) {
+    if (error.status === 503) {
+      this.error.set('Le service Projets est indisponible. Réessayez dans quelques instants.');
+    } else if (error.status === 409) {
+      this.error.set('Supprimez les détails associés avant de supprimer ce projet.');
+    } else {
+      this.error.set('L’opération sur les projets a échoué.');
+    }
   }
 
   cancel() { this.showForm.set(false); }

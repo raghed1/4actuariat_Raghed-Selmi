@@ -7,6 +7,10 @@
     <button class="btn btn-primary" (click)="openAdd()">+ Ajouter</button>
   </div>
 
+  @if (error()) {
+    <p class="card" role="alert">{{ error() }}</p>
+  }
+
   @if (showForm()) {
     <div class="form-card">
       <h3 class="form-title">{{ editMode() ? 'Modifier' : 'Nouveau' }} Projet</h3>

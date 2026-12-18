@@ -1,11 +1,7 @@
 package tn.esprit.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "equipes")
@@ -23,7 +19,4 @@ public class Equipe {
     @ManyToOne
     private Entreprise entreprise;
 
-    @JsonIgnore
-    @ManyToMany
-    private List<Projet> projets = new ArrayList<>();
 }

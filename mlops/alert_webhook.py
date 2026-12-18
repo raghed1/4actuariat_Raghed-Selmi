@@ -30,6 +30,11 @@ RULES = {
     "BackendHighLatency": AlertRule("Backend p95 latency exceeded 500 ms", "Backend p95 latency", "seconds", 0.5,
                                     "api_route"),
 }
+RULES.update({
+    "ProjectsMetricsUnavailable": AlertRule("Projects scrape unavailable", "up", "flag", 0, "backend_readiness"),
+    "ProjectsHighErrorRate": AlertRule("Projects 5xx ratio exceeded 5%", "HTTP 5xx ratio", "ratio", 0.05, "release_history"),
+    "ProjectsHighLatency": AlertRule("Projects p95 exceeded 500 ms", "Projects p95 latency", "seconds", 0.5, "api_route"),
+})
 MAX_BODY_BYTES = 128 * 1024
 
 
@@ -76,7 +81,7 @@ def parse_alerts(payload):
         if status == "firing":
             observed = observed_metric(alert.get("annotations", {}).get("observed_value"), rule.unit)
         alerts.append({
-            "context": "Live backend alert received from Alertmanager",
+            "context": "Live Projects alert received from Alertmanager" if name.startswith("Projects") else "Live backend alert received from Alertmanager",
             "alertname": name, "status": status, "instance": instance, "fingerprint": fingerprint,
             "starts_at": start, "resolved_at": end, "metric": rule.metric, "unit": rule.unit,
             "observed_value": observed, "rule_threshold": rule.threshold,

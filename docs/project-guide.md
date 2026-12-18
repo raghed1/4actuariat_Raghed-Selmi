@@ -23,7 +23,7 @@ vagrant ssh
 
 ### Ubuntu inside the VM
 
-Go to the checkout of your fork and select the project branch. If the VM needs a fresh checkout, run `git clone -b devops-platform https://github.com/raghed1/DevOps-AppGestionDesProjetsRaghd.git` first. Run the Git commands in a clean checkout so local lab changes are preserved.
+Go to the checkout of your fork and select the project branch. If the VM needs a fresh checkout, run `git clone -b devops-platform https://github.com/raghed1/4ACTUARIAT-Selmi.git` first. Run the Git commands in a clean checkout so local lab changes are preserved.
 
 ```sh
 git switch devops-platform
@@ -148,3 +148,5 @@ flowchart LR
 - The paired 800-record k6 test recorded about **226,670 to 7,508 bytes per request** and **76.5 to 64.3 ms median p95**, with zero HTTP errors and dropped iterations. It measures a specific Compose route and workload.
 - The **final clean Jenkins run and SonarQube quality gate** still need confirmation. The previous SonarQube database failed to start, and the replacement was still initializing during the last check. The demo Argo CD application was created and sync requested, but its healthy synchronization and the live K3s adapter still need confirmation after API timeouts.
 - Docker Hub publication awaits credentials. The Operations page is read-only, and the anomaly model is a candidate pending more real telemetry.
+
+See the [microservices and migration guide](microservices.md) before upgrading a Compose deployment with existing project data.

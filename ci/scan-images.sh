@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 2 ]; then
-    echo "Usage: sh ci/scan-images.sh BACKEND_IMAGE FRONTEND_IMAGE" >&2
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+    echo "Usage: sh ci/scan-images.sh BACKEND_IMAGE FRONTEND_IMAGE [PROJECTS_IMAGE]" >&2
     exit 2
 fi
 
@@ -11,7 +11,7 @@ cataloger='ghcr.io/anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab3379417
 reports=security-reports
 mkdir -p "$reports"
 scratch=$(mktemp -d)
-trap 'rm -f "$scratch/backend.tar" "$scratch/frontend.tar" "$scratch/os.json" "$scratch/libraries.json" "$scratch/sbom.json"; rmdir "$scratch"' EXIT
+trap 'rm -f "$scratch/backend.tar" "$scratch/frontend.tar" "$scratch/projects.tar" "$scratch/os.json" "$scratch/libraries.json" "$scratch/sbom.json"; rmdir "$scratch"' EXIT
 
 trivy() {
     docker run --rm \
@@ -34,7 +34,7 @@ scan_image() {
         "$cataloger" scan "docker-archive:/scan/$service.tar" -o cyclonedx-json > "$scratch/sbom.json"
     trivy sbom --cache-dir /cache --timeout 12m --no-progress --scanners vuln \
         --pkg-types library --list-all-pkgs --format json /scan/sbom.json > "$scratch/libraries.json"
-    if [ "$service" = backend ]; then
+    if [ "$service" != frontend ]; then
         python3 - "$scratch/sbom.json" "$scratch/libraries.json" <<'PY'
 import json
 import sys
@@ -42,9 +42,9 @@ from pathlib import Path
 
 sbom, scan = [json.loads(Path(path).read_text()) for path in sys.argv[1:]]
 if not any(component.get("purl", "").startswith("pkg:maven/") for component in sbom["components"]):
-    raise SystemExit("The backend SBOM contains no Maven packages.")
+    raise SystemExit("The service SBOM contains no Maven packages.")
 if not any(result.get("Type") == "jar" and result.get("Packages") for result in scan.get("Results") or []):
-    raise SystemExit("Trivy reported no Java packages in the backend SBOM scan.")
+    raise SystemExit("Trivy reported no Java packages in the service SBOM scan.")
 PY
     fi
     printf '%s %s\n' "$image_id" "$image" > "$reports/$service.image.txt"
@@ -55,15 +55,29 @@ PY
 
 scan_image backend "$1"
 scan_image frontend "$2"
-python3 ci/check-image-vulnerabilities.py \
-    "$reports/backend.os.trivy.json" "$reports/backend.libraries.trivy.json" \
-    "$reports/frontend.os.trivy.json" "$reports/frontend.libraries.trivy.json"
+services="backend frontend"
+if [ "$#" -eq 3 ]; then
+    scan_image projects "$3"
+    services="$services projects"
+fi
+set --
+for service in $services; do
+    set -- "$@" "$reports/$service.os.trivy.json" "$reports/$service.libraries.trivy.json"
+done
+python3 ci/check-image-vulnerabilities.py "$@"
 
 mkdir -p release-images
-mv "$scratch/backend.tar" "$scratch/frontend.tar" release-images/
-cp "$reports/backend.image.txt" "$reports/frontend.image.txt" release-images/
+set --
+for service in $services; do
+    mv "$scratch/$service.tar" release-images/
+    cp "$reports/$service.image.txt" release-images/
+    set -- "$@" "$service.tar"
+done
+for service in $services; do
+    set -- "$@" "$service.image.txt"
+done
 (
     cd release-images
-    sha256sum backend.tar frontend.tar backend.image.txt frontend.image.txt > SHA256SUMS
+    sha256sum "$@" > SHA256SUMS
     sha256sum --check SHA256SUMS
 )

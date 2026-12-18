@@ -1,6 +1,6 @@
-package tn.esprit.backend.service;
+package tn.esprit.projects.service;
 
-import tn.esprit.backend.entity.ProjetDetaille;
+import tn.esprit.projects.entity.ProjetDetaille;
 
 import java.util.List;
 

@@ -1,13 +1,19 @@
+{{- define "gestion.mysqlWorkload" }}
+{{- $role := .role }}
+{{- $client := .client }}
+{{- $settings := .settings }}
+{{- with .root }}
+{{- $name := printf "%s-%s" .Release.Name $role }}
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-mysql
+  name: {{ $name }}
   namespace: {{ .Values.mysql.namespace }}
 spec:
   clusterIP: None
   selector:
     app.kubernetes.io/instance: {{ .Release.Name }}
-    app.kubernetes.io/component: mysql
+    app.kubernetes.io/component: {{ $role }}
   ports:
     - name: mysql
       port: 3306
@@ -15,20 +21,20 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ .Release.Name }}-mysql
+  name: {{ $name }}
   namespace: {{ .Values.mysql.namespace }}
 spec:
-  serviceName: {{ .Release.Name }}-mysql
+  serviceName: {{ $name }}
   replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/instance: {{ .Release.Name }}
-      app.kubernetes.io/component: mysql
+      app.kubernetes.io/component: {{ $role }}
   template:
     metadata:
       labels:
         app.kubernetes.io/instance: {{ .Release.Name }}
-        app.kubernetes.io/component: mysql
+        app.kubernetes.io/component: {{ $role }}
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -48,21 +54,21 @@ spec:
               containerPort: 3306
           env:
             - name: MYSQL_DATABASE
-              value: {{ .Values.mysql.database | quote }}
+              value: {{ $settings.database | quote }}
             - name: MYSQL_USER
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.mysql.existingSecret }}
+                  name: {{ $settings.existingSecret }}
                   key: username
             - name: MYSQL_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.mysql.existingSecret }}
+                  name: {{ $settings.existingSecret }}
                   key: password
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.mysql.existingSecret }}
+                  name: {{ $settings.existingSecret }}
                   key: root-password
           readinessProbe:
             exec:
@@ -98,18 +104,18 @@ spec:
         storageClassName: {{ .Values.mysql.storageClass | quote }}
         resources:
           requests:
-            storage: {{ .Values.mysql.storage | quote }}
+            storage: {{ $settings.storage | quote }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: {{ .Release.Name }}-mysql-ingress
+  name: {{ $name }}-ingress
   namespace: {{ .Values.mysql.namespace }}
 spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/instance: {{ .Release.Name }}
-      app.kubernetes.io/component: mysql
+      app.kubernetes.io/component: {{ $role }}
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -119,7 +125,14 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/instance: {{ .Release.Name }}
-              app.kubernetes.io/component: backend
+              app.kubernetes.io/component: {{ $client }}
       ports:
         - protocol: TCP
           port: 3306
+{{- end }}
+{{- end }}
+{{ include "gestion.mysqlWorkload" (dict "root" . "role" "mysql" "client" "backend" "settings" .Values.mysql) }}
+{{- if .Values.projects.enabled }}
+---
+{{ include "gestion.mysqlWorkload" (dict "root" . "role" "projects-db" "client" "projects" "settings" .Values.projects.mysql) }}
+{{- end }}

@@ -10,3 +10,11 @@ mysql:
   database: project_management
   storageClass: local-path
   storage: 2Gi
+projects:
+  enabled: false
+  image: ''
+  existingSecret: gestion-projets-projects-database
+  mysql:
+    existingSecret: gestion-projets-projects-mysql
+    database: projects_management
+    storage: 1Gi

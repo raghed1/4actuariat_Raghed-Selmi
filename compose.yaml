@@ -17,9 +17,55 @@ services:
       retries: 12
       start_period: 30s
 
+  projects-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: projects_management
+      MYSQL_USER: projects_app
+      MYSQL_PASSWORD: ${PROJECTS_DB_PASSWORD:-${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}}
+      MYSQL_ROOT_PASSWORD: ${PROJECTS_DB_ROOT_PASSWORD:-${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}}
+    volumes:
+      - projects-data:/var/lib/mysql
+    networks: [projects-data]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e 'SELECT 1'
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  projects:
+    image: selmiraghed-4actuariat-gestionprojets-projects:${RELEASE_TAG:-local}
+    pull_policy: never
+    build: ./services/projects
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://projects-db:3306/projects_management
+      SPRING_DATASOURCE_USERNAME: projects_app
+      SPRING_DATASOURCE_PASSWORD: ${PROJECTS_DB_PASSWORD:-${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}}
+    networks: [default, projects-data]
+    depends_on:
+      projects-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8082;
+          printf "GET /actuator/health HTTP/1.0\r\n\r\n" >&3;
+          grep -q "^HTTP/[0-9.]* 200" <&3'
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 120s
+
   backend:
+    image: selmiraghed-4actuariat-gestionprojets-organisations:${RELEASE_TAG:-local}
+    pull_policy: never
     build: ./backend
     environment:
+      PROJECTS_SERVICE_URL: http://projects:8080
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-project_management}
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-project_app}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
@@ -28,6 +74,8 @@ services:
         condition: service_healthy
 
   frontend:
+    image: selmiraghed-4actuariat-gestionprojets-frontend:${RELEASE_TAG:-local}
+    pull_policy: never
     build: ./frontend
     ports:
       - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-8080}:80"
@@ -38,7 +86,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 30s
+      start_period: 120s
 
 volumes:
   mysql-data:
+  projects-data:
+
+networks:
+  projects-data:
+    internal: true

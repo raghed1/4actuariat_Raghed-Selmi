@@ -1,3 +1,4 @@
 .env
 /security-reports/
 /release-images/
+/services/projects/target/

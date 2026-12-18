@@ -57,6 +57,9 @@ reject() {
 
 admit signed-backend "$backend"
 admit signed-frontend "$frontend"
+if [ -f "$1/projects.digest.txt" ]; then
+    admit signed-projects "$(cat "$1/projects.digest.txt")"
+fi
 reject gestion-projets-release-digests tagged "${backend%@*}:$3"
 reject gestion-projets-release-digests other-repository "127.0.0.1:5000/other/backend@${backend#*@}"
 reject gestion-projets-release-signatures unsigned "$unsigned"

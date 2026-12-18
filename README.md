@@ -1,10 +1,11 @@
-# DevOps-AppGestionDesProjets
+# Gestion des projets · Raghed Selmi · 4ACTUARIAT
 
 Le [guide du projet](docs/project-guide.md) couvre le lancement, l’architecture
 et l’état des vérifications. Le [guide des scénarios](docs/test-scenarios.md)
 détaille les commandes, les résultats attendus et les preuves à conserver.
+Le [guide des microservices](docs/microservices.md) explique la séparation des données et la migration d’une pile existante.
 
-Ce dépôt contient un projet **Spring Boot** (backend) et **Angular** (frontend) utilisé dans le cadre du module **DevOps**.  
+Ce dépôt contient deux services métier **Spring Boot** et un frontend **Angular** utilisés dans le cadre du module **DevOps**.
 Il sert de support pratique pour mettre en œuvre un pipeline Jenkins basé sur l'intégration continue (CI) et la livraison continue (CD).
 
 L'objectif principal est de permettre aux étudiants de :
@@ -19,7 +20,7 @@ L'objectif principal est de permettre aux étudiants de :
 
 ```
 DevOps-AppGestionDesProjets/
-├── backend/          # API REST Spring Boot (Java 17, Maven)
+├── backend/          # API Spring Boot Organisations et passerelle REST (Java 17, Maven)
 │   ├── src/
 │   │   └── main/java/tn/esprit/backend/
 │   │       ├── entity/
@@ -35,6 +36,7 @@ DevOps-AppGestionDesProjets/
 │   │       ├── components/
 │   │       └── pages/
 │   └── package.json
+├── services/projects/ # API Spring Boot Projets et détails
 └── README.md
 ```
 
@@ -60,7 +62,8 @@ Ubuntu de TP sous **VirtualBox, pilotée par Vagrant**, avec Docker Engine,
 Compose et Jenkins. Depuis CMD, dans le dossier du `Vagrantfile`, exécuter
 `vagrant up` puis `vagrant ssh`. Les commandes ci-dessous s’exécutent dans
 le dépôt **à l’intérieur de la VM**.
-`backend/` est la racine Maven utilisée pour le build et les tests.
+`backend/` et `services/projects/` sont des projets Maven indépendants.
+Pour une pile qui contient déjà des projets, suivre d’abord la procédure de [migration](docs/microservices.md).
 
 1. Vérifier le moteur avec `docker info` et le plugin avec `docker compose version`.
 2. Copier `.env.example` vers `.env` et renseigner deux mots de passe distincts pour `MYSQL_PASSWORD` et `MYSQL_ROOT_PASSWORD`.
@@ -71,7 +74,7 @@ le dépôt **à l’intérieur de la VM**.
    `vagrant ssh -- -N -L 8081:127.0.0.1:8081` depuis le dossier du
    `Vagrantfile`, puis ouvrir [l’application](http://127.0.0.1:8081/).
 
-Nginx sert Angular et achemine les requêtes `/api/` vers Spring Boot. MySQL conserve les données dans un volume nommé.
+Nginx sert Angular et achemine les requêtes `/api/` vers Organisations. Les routes Projet et ProjetDetaille sont relayées vers Projets. Chaque service stocke ses données dans sa propre instance MySQL avec un volume nommé.
 Pour arrêter les services en conservant les données, exécuter `docker compose down`.
 
 ### Supervision sur la VM

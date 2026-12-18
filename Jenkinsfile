@@ -2,16 +2,22 @@ pipeline {
     agent { label "${params.CI_AGENT_LABEL ?: 'ubuntu-docker'}" }
 
     parameters {
+        booleanParam(name: 'EMAIL_NOTIFICATIONS', defaultValue: false, description: 'Send failures and recoveries to the configured Jenkins recipients')
         string(name: 'CI_AGENT_LABEL', defaultValue: 'ubuntu-docker', description: 'Jenkins agent label')
         booleanParam(name: 'USE_FINAL_SONAR_CREDENTIAL', defaultValue: false, description: 'Use the isolated classroom SonarQube credential')
         booleanParam(name: 'PUBLISH_DOCKER_HUB', defaultValue: false, description: 'Publish signed images after a passing main build')
-        string(name: 'DOCKER_HUB_REPOSITORY', defaultValue: '', description: 'Docker Hub account and repository prefix')
+        string(name: 'DOCKER_HUB_REPOSITORY', defaultValue: 'raghed1/selmiraghed-4actuariat-gestionprojets', description: 'Docker Hub account and repository prefix')
+    }
+
+    triggers {
+        githubPush()
+        pollSCM('H/5 * * * *')
     }
 
     options {
         disableConcurrentBuilds()
         timestamps()
-        timeout(time: 40, unit: 'MINUTES')
+        timeout(time: 65, unit: 'MINUTES')
     }
 
     environment {
@@ -31,6 +37,23 @@ pipeline {
                 }
                 success {
                     archiveArtifacts artifacts: 'backend/target/backend-*.jar, backend/target/site/jacoco/jacoco.xml',
+                                     fingerprint: true
+                }
+            }
+        }
+
+        stage('Build and test Projects service') {
+            steps {
+                dir('services/projects') {
+                    sh 'sh ./mvnw -B -ntp clean verify'
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'services/projects/target/surefire-reports/TEST-*.xml', allowEmptyResults: true
+                }
+                success {
+                    archiveArtifacts artifacts: 'services/projects/target/projects-service-*.jar, services/projects/target/site/jacoco/jacoco.xml',
                                      fingerprint: true
                 }
             }
@@ -76,6 +99,7 @@ pipeline {
                     export MYSQL_ROOT_PASSWORD="$(openssl rand -hex 24)"
                     compose_project="project-ci-$(openssl rand -hex 8)"
 
+                    export RELEASE_TAG="$compose_project"
                     stack() {
                         docker compose --env-file /dev/null --project-name "$compose_project" \
                             -f compose.yaml -f compose.ci.yaml "$@"
@@ -90,6 +114,9 @@ pipeline {
                         if ! stack down --volumes --rmi local && [ "$result" -eq 0 ]; then
                             result=1
                         fi
+                        for service in organisations frontend projects; do
+                            docker image rm "selmiraghed-4actuariat-gestionprojets-$service:$RELEASE_TAG" >/dev/null 2>&1 || true
+                        done
                         trap - EXIT
                         exit "$result"
                     }
@@ -101,7 +128,9 @@ pipeline {
                     export E2E_BASE_URL="http://$app_address"
                     npm --prefix frontend run test:e2e
                     stack stop
-                    sh ci/scan-images.sh "$compose_project-backend:latest" "$compose_project-frontend:latest"
+                    sh ci/scan-images.sh "selmiraghed-4actuariat-gestionprojets-organisations:$RELEASE_TAG" \
+                        "selmiraghed-4actuariat-gestionprojets-frontend:$RELEASE_TAG" \
+                        "selmiraghed-4actuariat-gestionprojets-projects:$RELEASE_TAG"
                 '''
             }
             post {
@@ -132,6 +161,22 @@ pipeline {
             }
         }
 
+        stage('SonarQube Projects quality gate') {
+            steps {
+                dir('services/projects') {
+                    withSonarQubeEnv(installationName: 'SonarQube',
+                        credentialsId: params.USE_FINAL_SONAR_CREDENTIAL ? 'sonar-final-token' : '') {
+                        sh '''
+                            set +x
+                            export SONAR_TOKEN="$SONAR_AUTH_TOKEN"
+                            sh ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+                                -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Publish signed Docker Hub images') {
             when {
                 expression {
@@ -139,6 +184,9 @@ pipeline {
                 }
             }
             steps {
+                dir('docker-hub-proof') {
+                    deleteDir()
+                }
                 withCredentials([
                     usernamePassword(credentialsId: 'docker-hub-publisher', usernameVariable: 'DOCKERHUB_USERNAME', passwordVariable: 'DOCKERHUB_TOKEN'),
                     file(credentialsId: 'release-cosign-private-key', variable: 'COSIGN_PRIVATE_KEY'),
@@ -153,6 +201,27 @@ pipeline {
                 }
                 archiveArtifacts artifacts: 'docker-hub-proof/*', fingerprint: true
             }
+        }
+    }
+
+    post {
+        failure {
+            notifyBuild('Échec')
+        }
+        fixed {
+            notifyBuild('Retour au succès')
+        }
+    }
+}
+
+def notifyBuild(String outcome) {
+    if (params.EMAIL_NOTIFICATIONS) {
+        withCredentials([string(credentialsId: 'gestion-notification-recipient', variable: 'BUILD_RECIPIENT')]) {
+            emailext(
+                to: env.BUILD_RECIPIENT,
+                subject: "[${outcome}] ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Révision ${env.GIT_COMMIT ?: 'indisponible'}\nRésultats et journaux : ${env.BUILD_URL}"
+            )
         }
     }
 }

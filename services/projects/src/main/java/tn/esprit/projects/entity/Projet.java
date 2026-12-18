@@ -1,4 +1,4 @@
-package tn.esprit.backend.entity;
+package tn.esprit.projects.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -6,10 +6,12 @@ import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "projets")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter @Setter @NoArgsConstructor
 public class Projet {
 
     @Id
@@ -19,8 +21,11 @@ public class Projet {
     private String sujet;
 
     @JsonIgnore
-    @ManyToMany(mappedBy = "projets")
-    private List<Equipe> equipes = new ArrayList<>();
+    @ElementCollection
+    @CollectionTable(name = "project_team_assignments", joinColumns = @JoinColumn(name = "project_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"project_id", "team_id"}))
+    @Column(name = "team_id", nullable = false)
+    private Set<Long> teamIds = new HashSet<>();
 
     @JsonIgnore
     @OneToMany(mappedBy = "projet", fetch = FetchType.LAZY)

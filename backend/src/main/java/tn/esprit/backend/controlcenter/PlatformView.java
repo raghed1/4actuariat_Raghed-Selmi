@@ -24,6 +24,9 @@ class PlatformView {
             new Query("errors", "Erreurs HTTP 5xx", "%", "100 * ((sum(rate(http_server_requests_seconds_count{job=\"backend\",status=~\"5..\"}[5m])) or vector(0)) / " + REQUESTS + ")"),
             new Query("cpu", "CPU du processus", "%", "100 * avg(process_cpu_usage" + BACKEND + ")"),
             new Query("memory", "Mémoire JVM utilisée", "MiB", "sum(jvm_memory_used_bytes" + BACKEND + ") / 1048576"),
+            new Query("projects_up", "Projets · disponibilité", "%", "100 * min(up{job=\"projects\"})"),
+            new Query("projects_requests", "Projets · débit", "req/s", "sum(rate(http_server_requests_seconds_count{job=\"projects\"}[5m]))"),
+            new Query("projects_p95", "Projets · latence p95", "ms", "1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"projects\"}[5m])))"),
             new Query("up", "Disponibilité de collecte", "%", "100 * min(up" + BACKEND + ")"));
     private static final String RELEASE = "/namespaces/gestion-projets-release/";
     private static final String DATA = "/namespaces/gestion-projets-data/";

@@ -1,4 +1,12 @@
 services:
+  projects-db:
+    healthcheck:
+      start_period: 300s
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/mysql
+        tmpfs:
+          size: 536870912
   mysql:
     healthcheck:
       start_period: 300s

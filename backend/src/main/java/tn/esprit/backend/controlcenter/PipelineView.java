@@ -16,7 +16,8 @@ import tn.esprit.backend.controlcenter.ControlCenterData.Table;
 class PipelineView {
     private static final String TREE = "number,result,building,timestamp,duration";
     private static final List<String> SCANS = List.of("backend.os.trivy.json", "backend.libraries.trivy.json",
-            "frontend.os.trivy.json", "frontend.libraries.trivy.json", "backend.cdx.json", "frontend.cdx.json");
+            "frontend.os.trivy.json", "frontend.libraries.trivy.json", "backend.cdx.json", "frontend.cdx.json",
+            "projects.os.trivy.json", "projects.libraries.trivy.json", "projects.cdx.json");
     private final ControlCenterClient client;
 
     PipelineView(ControlCenterClient client) {

@@ -4,10 +4,12 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
-import tn.esprit.backend.entity.Projet;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.backend.service.ProjectsClient;
 import tn.esprit.backend.repository.EntrepriseRepository;
 import tn.esprit.backend.repository.EquipeRepository;
-import tn.esprit.backend.repository.ProjetRepository;
 import tn.esprit.backend.service.IEquipeService;
 
 import java.util.List;
@@ -18,7 +20,7 @@ public class EquipeServiceImpl implements IEquipeService {
 
     EquipeRepository equipeRepository;
     EntrepriseRepository entrepriseRepository;
-    ProjetRepository projetRepository;
+    ProjectsClient projects;
 
     @Override
     public Equipe addEquipe(Equipe equipe) {
@@ -31,8 +33,13 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
+    @Transactional
     public void deleteEquipe(Long id) {
-        equipeRepository.deleteById(id);
+        Equipe equipe = equipeRepository.lockById(id).orElse(null);
+        if (equipe != null) {
+            projects.removeTeam(id);
+            equipeRepository.delete(equipe);
+        }
     }
 
     @Override
@@ -59,10 +66,11 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
+    @Transactional
     public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
-        equipe.getProjets().add(projet);
-        return equipeRepository.save(equipe);
+        Equipe equipe = equipeRepository.lockById(equipeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Équipe introuvable"));
+        projects.assignTeam(projetId, equipeId);
+        return equipe;
     }
 }

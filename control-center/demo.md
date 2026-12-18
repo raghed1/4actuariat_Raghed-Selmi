@@ -14,9 +14,28 @@ Ouvrir le Control Center depuis le menu de l’application. Commencer par la vue
 
 Pour les captures, afficher le statut et la date quand ils sont disponibles. Dans un rapport de validation, déplier l’extrait et l’empreinte SHA-256. Conserver les résultats en échec dans la présentation lorsque le seuil n’a pas été atteint.
 
+## Ordre des captures à joindre au rapport
+
+Utiliser le même onglet et la même largeur de navigateur. À 100 % de zoom, cadrer le titre, le contexte de la mesure et le résultat dans chaque image. Pour une page longue, faire deux captures lisibles. Les chemins ci-dessous sont relatifs à l’adresse de la pile Compose ou du tunnel ouvert sur Windows.
+
+| Fichier | Chemin et cadrage | Légende à adapter au résultat affiché |
+| --- | --- | --- |
+| `01-control-center.png` | `/devops`. Inclure l’en-tête, les indicateurs et la zone Intégrations. | Vue globale et sources en direct au moment de la capture. |
+| `02-application.png` | `/entreprises`. Montrer une entreprise de test après rechargement, puis supprimer cette ligne de test. | Persistance vérifiée lors du parcours utilisateur. |
+| `03-jenkins-build.png` | `/devops/ci`. Ouvrir un build et cadrer son numéro, son état et ses tests. | Résultat du build affiché et provenance Jenkins. |
+| `04-securite.png` | `/devops/security`. Cadrer les rapports Trivy et CycloneDX avec le numéro de build. Pour une seconde capture, ouvrir une preuve Cosign ou Kyverno. | Résultats du scan et vérification de l’admission. |
+| `05-kubernetes-gitops.png` | `/devops/gitops`. Inclure la santé de l’application et l’origine des données. | Instantané Kubernetes et état Argo CD observé. |
+| `06-monitoring.png` | `/devops/monitoring`. Choisir le débit ou le p95 après avoir généré quelques requêtes. | Mesure Prometheus sur la période affichée. |
+| `07-livraison-alerte.png` | `/devops/validation/alert-lifecycle`. Déplier les éléments de preuve disponibles. | Livraison à l’ouverture et à la résolution de l’alerte. |
+| `08-canary-performance.png` | `/devops/delivery`. Cadrer les mesures de compression et les conditions du test. Ajouter la preuve de canary si nécessaire. | Comparaison appariée k6 et décision de livraison progressive. |
+| `09-recovery-aiops.png` | `/devops/recovery`. Montrer les délais de détection et la référence MLflow. Ajouter les fiches de reprise du pod et de restauration. | Récupération vérifiée et comparaison des détecteurs sur leurs données d’évaluation. |
+| `10-validation-preuve.png` | `/devops/validation/mysql-restore`. Déplier `mysql-proof.txt`. | Attendu, résultat observé, SHA-256 et provenance de la preuve. |
+
+Conserver les mentions **Historique**, **En direct** et **Non vérifié** dans le cadrage. Avant de partager une capture ou une trace, vérifier l’absence de jetons, mots de passe, et chaînes de connexion.
+
 ## Publication et promotion
 
-Le pipeline publie vers Docker Hub uniquement sur `main`, après les étapes de qualité et de sécurité, lorsque `PUBLISH_DOCKER_HUB` est activé. Le job reçoit `DOCKER_HUB_REPOSITORY` au format `compte/préfixe`. Les images `préfixe-backend` et `préfixe-frontend` doivent être accessibles au compte de publication. Ajouter les identifiants Jenkins `docker-hub-publisher`, `release-cosign-private-key`, `release-cosign-public-key` et `release-cosign-password`. Jenkins archive les digests et preuves de vérification après publication.
+Le pipeline publie vers Docker Hub uniquement sur `main`, après les étapes de qualité et de sécurité, lorsque `PUBLISH_DOCKER_HUB` est activé. Le job reçoit `DOCKER_HUB_REPOSITORY` au format `compte/préfixe`. Le préfixe prévu est `raghed1/selmiraghed-4actuariat-gestionprojets`. Les images `préfixe-organisations`, `préfixe-projects` et `préfixe-frontend` doivent être accessibles au compte de publication. Ajouter les identifiants Jenkins `docker-hub-publisher`, `release-cosign-private-key`, `release-cosign-public-key` et `release-cosign-password`. Jenkins archive les digests et preuves de vérification après publication.
 
 Pour la démo GitOps, le script de promotion accepte la révision approuvée de `staging`. Il avance la branche `demo` et refuse un retour en arrière. L’application `gestion-projets-demo` utilise des espaces de noms et secrets distincts. Vérifier le digest et la capacité du cluster, puis synchroniser depuis Argo CD.
 
