@@ -1,0 +1,560 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Ma soutenance DevOps · Raghed Selmi</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:#172d48;font:16px/1.52 "Segoe UI",sans-serif}main{width:min(1100px,94%);margin:25px auto}header{background:#102641;color:white;border-radius:18px;padding:26px 30px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}small,summary,h3{font-weight:650}small{color:#77e4d2;letter-spacing:.13em}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.04em}h2{font-size:21px;margin:24px 0 12px}h3{font-size:17px}p+p,pre+p,details p{margin-top:10px}a{color:#075f8a;font-weight:650}nav{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}button,nav a{border-radius:9px;padding:10px 15px;border:1px solid #ccd9e5;background:white;color:#183f65;text-decoration:none;font:600 14px "Segoe UI";cursor:pointer}nav a:hover,button:hover{background:#ddf4f2}section,details,article{padding:17px 20px;background:white;border:1px solid #dce5ee;border-radius:13px;margin:9px 0}article{display:grid;grid-template-columns:42px 1fr;gap:12px;border-left:5px solid #c7d7e7}article:target{border-left-color:#008774;background:#edfffa}article p{margin-top:5px}time{color:#06786b;font-weight:700}summary{cursor:pointer}code,pre{font:14px/1.55 Consolas,monospace;overflow-wrap:anywhere}code{color:#145881}pre{white-space:pre-wrap;padding:14px;color:#e2edf9;background:#142d49;border-radius:10px;user-select:all;margin:10px 0}strong{color:#075e58}.warn{background:#fff8e8;border-color:#eedcb5}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:600}.flow span{background:#e8eff9;padding:8px 11px;border-radius:7px}#step{flex-basis:100%;color:#b8d6ef}#bar{height:5px;background:#75ead0;width:0;border-radius:6px}#track{flex-basis:100%;background:#294566}footer{font-size:14px;padding:20px 0;color:#52677f}@media(max-width:610px){article{grid-template-columns:1fr;gap:0}section,details,article,header{padding:14px}}@media print{article,details,section{break-inside:avoid}header,pre{color:black;background:white}body{background:white;font-size:11pt}details:not([open])>*{display:block}main{margin:0;width:100%}}
+
+:root{scroll-padding-top:82px}main{width:min(1120px,94%)}h1{font-size:clamp(26px,4vw,38px)}header p{color:#c9dcee;max-width:720px}
+header button{background:#c4f6e9;color:#133951;border:0}section,article,details{overflow-wrap:anywhere}summary{color:#173754}
+#menu{position:sticky;top:0;background:#f0f4f8;z-index:5;gap:4px;padding:8px 0;display:flex;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid #ccd9e5}
+#menu a{font-size:13px;flex:none;padding:7px 10px}#menu a.active{background:#153959;color:white}
+a{ text-underline-offset:3px }h2{font-size:24px;letter-spacing:-.025em;margin-top:32px}h2 em,.no{color:#10816e;font:600 15px Consolas,monospace;margin-right:12px}
+.lead{max-width:820px;color:#485e74;margin-bottom:15px}
+.bonus{background:#fff;border-radius:14px;border:1px solid #dbe4ed;padding:20px 24px;margin-bottom:14px;break-inside:avoid}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:650;border-radius:6px;padding:4px 9px;background:#e6effc;color:#234877}
+.bonus p{margin-top:12px}.bonus h3{font-size:19px}.demo{padding:11px 15px;background:#edf8f6;border-left:3px solid #178474;border-radius:0 8px 8px 0}
+.refs{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:14px}.refs a{overflow-wrap:anywhere;min-width:0}
+.bonus pre{margin-bottom:0}.yes{color:#075e58;background:#e2f5ec}.nope{color:#932b26;background:#ffeae6}.wait{color:#794912;background:#fff1d7}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:11px}.tiles section{margin:0}.tiles a{display:block}
+.tiles p{color:#475b73;margin-top:6px;font-size:14px}details:target,.bonus:target{outline:2px solid #198471}
+details summary .tag{margin-right:9px}.proof{background:#f3f6f9;padding:13px;margin-top:10px;border-radius:8px}.proof code{font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}.toolbar input,.toolbar select{max-width:100%;padding:10px;border:1px solid #bacbdb;border-radius:9px;font:inherit;background:white;color:#173754}
+.toolbar input{flex:1;min-width:180px}.toolbar span{font-size:14px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}.charts section{margin:0}meter{width:100%;height:17px;display:block;margin-bottom:6px}
+[hidden]{display:none!important}details pre{font-size:13px}footer a{float:right}
+@media(max-width:640px){.bonus{padding:15px}.bonus h3{font-size:17px}.toolbar input{width:100%}h2{font-size:21px}}
+@media print{#menu,.toolbar,button,footer{display:none!important}main{width:100%}header p{color:#173754}h2,h3{break-after:avoid}.bonus,section,article,details{break-inside:avoid}a{color:#183450}details[open]>summary{margin-bottom:8px}}
+</style><main id="haut">
+
+<header><div><small>RAGHED SELMI &nbsp; / &nbsp; 4ACTUARIAT</small><h1>Ma soutenance DevOps</h1>
+<p>Du premier commit au diagnostic d’un incident. Pour chaque choix, expliquer le problème, montrer la solution et préciser ce que la preuve permet de conclure.</p></div><button onclick="window.print()">Imprimer la fiche</button></header>
+<nav id="menu">
+<a href="#socle">Démo</a>
+<a href="#architecture">Architecture</a>
+<a href="#pipeline">CI & tests</a>
+<a href="#securite">Sécurité</a>
+<a href="#gitops">GitOps</a>
+<a href="#observabilite">SRE</a>
+<a href="#performance">k6 & reprise</a>
+<a href="#intelligence">IA & MLOps</a>
+<a href="#centre">Control Center</a>
+<a href="#preuves">Preuves</a>
+<a href="#oral">Questions</a>
+</nav><div id="socle"></div>
+<nav>
+<a target="_blank" href="http://127.0.0.1:18082/job/devops-gestion-projets-ci/9/">1 · Jenkins nº 9</a>
+<a target="_blank" href="http://127.0.0.1:18082/job/devops-gestion-projets-ci/9/console">Console</a>
+<a target="_blank" href="http://127.0.0.1:18082/job/devops-gestion-projets-ci/9/testReport/">Tests</a>
+<a target="_blank" href="http://127.0.0.1:18082/job/devops-gestion-projets-ci/9/artifact/security-reports/">Scans</a>
+<a target="_blank" href="http://127.0.0.1:18081/entreprises">2 · Angular</a>
+<a target="_blank" href="http://127.0.0.1:18081/api/entreprise/all">3 · API JSON</a></nav>
+<section class="flow"><span>Navigateur</span>→<span>Nginx + Angular · 80</span>→<span>Spring Boot · 8080</span>→<span>MySQL · 3306</span></section>
+<section class="warn"><b>La distinction à maîtriser.</b> Le port Windows <b>18081</b> ouvre la version Kubernetes à trois composants. Le port 18090 appartient à la démo Compose enrichie. Le build Jenkins nº 9 est historique. Le Jenkinsfile a évolué depuis. Il n’y a pas de preuve que ce build ait déployé automatiquement la révision Kubernetes actuelle.</section>
+<h2>Avant ton passage</h2>
+<details><summary>Préparer Windows, la VM et les onglets au moins 15 minutes avant</summary>
+<p>Brancher le PC et éviter la mise en veille. Garder la VM Ubuntu VirtualBox de Vagrant allumée. Si elle est éteinte, depuis PowerShell lancer la commande suivante et attendre le démarrage de K3s.</p>
+<pre>Set-Location "$HOME\Documents\Vagrant\ubuntu"
+vagrant status
+vagrant up</pre>
+<p>Depuis la racine du dépôt, lancer le contrôle et les tunnels. Si les liens fonctionnent déjà, utiliser uniquement le contrôle avec <code>-CheckOnly</code>. Le tunnel reste actif tant que sa fenêtre est ouverte. Éviter de lancer Compose, un build ou un test de charge en parallèle.</p>
+<pre>Set-Location "$HOME\DevOps-AppGestionDesProjetsRaghd"
+powershell.exe -NoProfile -File .\ci\soutenance.ps1</pre>
+<p>Le script vérifie les Pods et leur appartenance aux EndpointSlices, le stockage, le HTML, le JSON et les identifiants MySQL. SSH relie les ports locaux aux Services de la VM. Préouvrir Jenkins, sa console, la page Angular et le JSON. Dans une deuxième fenêtre PowerShell, entrer dans la VM et préparer la fonction suivante.</p>
+<pre>Set-Location "$HOME\Documents\Vagrant\ubuntu"
+vagrant ssh</pre>
+<pre>k() { sudo k3s kubectl "$@"; }
+app=gestion-projets-demo
+db=gestion-projets-demo-data
+k get nodes
+k get applications -n argocd</pre>
+<p>Le nœud doit être Ready. Attendre que les Pods concernés soient prêts. Ne pas relancer le tunnel si les ports sont déjà occupés. Si la VM redémarre, vérifier les deux liens et relancer le script si nécessaire.</p></details>
+
+<h2>Le parcours de démonstration</h2>
+<article><span class="no">01</span><div><h3>Présenter le trajet d’une requête</h3><p>« J’ai travaillé sur une application de gestion de projets. Je vais montrer comment le code est testé puis comment une entreprise créée dans Angular est enregistrée dans MySQL et relue sur Kubernetes. »</p></div></article>
+<article><span class="no">02</span><div><h3>Jenkins · montrer les preuves</h3><p>« J’ai préparé le build nº 9, car il a pris 7 min 14. Jenkins récupère le code. Maven compile et teste Spring Boot avec <code>sh ./mvnw -B -ntp clean verify</code>. <code>npm ci</code> installe les versions verrouillées, puis les tests Angular et <code>npm run build</code> valident le frontend. SonarQube contrôle la qualité. Le dernier stage teste la pile avec Playwright et analyse les images avec Trivy. »</p><p>Afficher <b>QUALITY GATE STATUS: PASSED</b> et <b>Finished: SUCCESS</b> dans la console. Les deux tests publiés dans JUnit sur ce build sont le test Spring et le scénario Playwright. Montrer un fichier Trivy et le SBOM CycloneDX. Le Jenkinsfile actuel ajoute notamment le service Projets, les tests Python et la publication conditionnelle. Un scan réussi ne signifie pas zéro vulnérabilité.</p></div></article>
+<article><span class="no">03</span><div><h3>Kubernetes · relier les Services aux Pods</h3><pre>k get pods,svc -n "$app" -o wide
+k get pods,svc,pvc -n "$db" -o wide
+k get endpointslices -n "$app"
+k get endpointslices -n "$db"</pre><p>« Je compare les adresses des EndpointSlices à celles des Pods. Le Service sélectionne ses Pods par labels. Running indique la phase du Pod. Ready signifie qu’il est prêt pour le trafic. Angular est servi par Nginx. Le Service frontend écoute sur 80 et cible le port 8080 du conteneur. Spring écoute sur 8080 et expose les sondes sur 8082. MySQL est un StatefulSet avec un volume Bound, dans un namespace séparé. »</p><p>Si le professeur demande les sélecteurs, utiliser <code>k describe svc gestion-projets-demo-backend -n "$app"</code> et <code>k get pods -n "$app" --show-labels</code>.</p></div></article>
+<article><span class="no">04</span><div><h3>Test fonctionnel · créer, recharger, comparer</h3><p>Sur <b>Angular</b>, ajouter « Soutenance-Raghed » avec une adresse, enregistrer et recharger avec Ctrl+R. Relever l’identifiant. Ouvrir <b>API JSON</b> et actualiser. Rechercher le même identifiant puis montrer la ligne SQL.</p>
+<pre>k exec -n "$db" gestion-projets-demo-mysql-0 -- sh -ec 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT id, nom, adresse FROM entreprises ORDER BY id DESC LIMIT 5"'</pre>
+<p>« <code>/entreprises</code> est la page Angular. Le navigateur envoie <code>GET /api/entreprise/all</code>. Nginx retire le préfixe <code>/api/</code> et transmet <code>/entreprise/all</code> au backend. Le contrôleur délègue au service métier puis au repository JPA. MySQL renvoie les données et Spring produit le JSON. »</p></div></article>
+<section><strong>Transition vers les bonus</strong><p>« La ligne existe dans le navigateur, dans le JSON et dans MySQL. J’ai ensuite travaillé sur quatre risques concrets. Comment tester une modification, bloquer une image non approuvée, détecter une dégradation et revenir à un service utilisable ? »</p></section>
+<h2>Mes bonus techniques</h2>
+<p class="lead">Les encadrés verts indiquent ce qu’il faut montrer. Les chemins ouvrent le code de la copie locale du dépôt. Les preuves intégrées restent lisibles hors connexion.</p>
+<div class="toolbar"><input id="search" type="search" placeholder="Rechercher un outil ou un scénario" aria-label="Rechercher un bonus"><button id="clear">Tout afficher</button><span id="count" aria-live="polite"></span></div>
+<div class="chapter" id="architecture"><h2><em>01</em>De la VM aux microservices</h2><p class="lead">Je commence par le socle qui rend l’application reproductible. Je montre ensuite comment j’ai séparé les données et limité les effets d’une panne.</p>
+<div class="bonus" id="b1-1"><div class="top"><h3>Vagrant, VirtualBox et Ansible</h3><span class="tag ">Infrastructure</span></div><p>VirtualBox exécute Ubuntu. Vagrant décrit la machine et fournit l’accès SSH. Ansible installe K3s, vérifie la somme de contrôle du binaire, configure le registre, installe l’unité systemd et attend un nœud Ready.</p><p class="demo"><strong>À montrer · </strong>Montrer la différence entre la création de la VM et la configuration de son système. Le laboratoire utilise un nœud unique, 7 Gio de RAM et quatre processeurs virtuels au dernier démarrage.</p>
+<p><strong>Ubuntu dans la VM</strong></p><pre>nproc
+free -h
+systemctl is-active k3s
+k get nodes -o wide</pre>
+<div class="refs"><a href="../infra/ansible/k3s.yml" target="_blank">infra/ansible/k3s.yml</a>
+</div></div>
+<div class="bonus" id="b1-2"><div class="top"><h3>Images multi-étapes et Docker Compose</h3><span class="tag ">Configuration</span></div><p>Les Dockerfiles séparent compilation et exécution. Maven fabrique le JAR, Java l’exécute. Node compile Angular, puis Nginx sert les fichiers statiques. Le navigateur utilise le même domaine pour les appels API.</p><p class="demo"><strong>À montrer · </strong>Dans Compose, les variables configurent les connexions et les contrôles de santé organisent le démarrage. Les bases de CI utilisent des espaces temporaires. La démo enrichie a aussi été testée avec des artefacts précompilés.</p>
+<p><strong>Dossier Compose dans la VM</strong></p><pre>docker compose config --services
+docker compose ps</pre>
+<div class="refs"><a href="../compose.ci.yaml" target="_blank">compose.ci.yaml</a>
+</div></div>
+<div class="bonus" id="b1-3"><div class="top"><h3>Deux services Spring et deux bases MySQL</h3><span class="tag ">Compose</span></div><p>Organisations gère les entreprises, les équipes et le Control Center. Projets possède les projets, leurs détails et les associations par identifiant d’équipe. La façade REST conserve les URL connues d’Angular.</p><p class="demo"><strong>À montrer · </strong>Montrer une affectation équipe–projet puis un rechargement. Le script de migration conserve les identifiants et compare le contenu UTF-8 et les associations. Les imports utilisent deux transactions distinctes. En cas d’échec partiel, la source reste le point de retour.</p>
+<div class="refs"><a href="../ci/migrate-projects.sh" target="_blank">ci/migrate-projects.sh</a>
+<a target="_blank" href="../output/verification/aiops-e2e.xml">Rapport local ↗</a>
+</div></div>
+<div class="bonus" id="b1-4"><div class="top"><h3>Résilience avec Resilience4j</h3><span class="tag ">Compose</span></div><p>Quand Projets ne répond plus, un appel dépendant peut renvoyer 503. Entreprises reste utilisable. Le circuit s’ouvre à partir de cinq observations si au moins 60 % des appels échouent, sur une fenêtre de dix. Après quinze secondes, deux appels sondent la reprise.</p><p class="demo"><strong>À montrer · </strong>Le test de panne a donné 200 pour Entreprises et 503 pour Projets. La suppression de l’équipe a été reportée. Un 404 métier ne doit pas ouvrir le circuit. Répéter une affectation ne crée pas de doublon.</p>
+<div class="refs"><a href="../docs/microservices.md" target="_blank">docs/microservices.md</a>
+<a href="../output/verification/aiops-java.txt" target="_blank">Tests Java locaux ↗</a>
+</div></div>
+</div>
+<div class="chapter" id="pipeline"><h2><em>02</em>Intégration continue et tests automatisés</h2><p class="lead">Je distingue l’exécution que je peux ouvrir dans Jenkins des ajouts plus récents dans mon Jenkinsfile. Un résultat de test est toujours associé à une version.</p>
+<div class="bonus" id="b2-1"><div class="top"><h3>Jenkins, Git et Maven Wrapper</h3><span class="tag ">Jenkins nº 9</span></div><p>Le build archivé a récupéré le code, exécuté les tests backend et frontend, évalué la qualité puis testé et analysé les images. Le wrapper Maven fixe la version de l’outil. Les rapports JUnit et les artefacts restent consultables après la fin du job.</p><p class="demo"><strong>À montrer · </strong>La console indique SUCCESS après 434,2 secondes. Les deux tests publiés par Jenkins correspondent à BackendApplicationTests et companies.spec.ts. Le job de classe utilisait un dépôt Git local à la VM.</p>
+<p><strong>Dans backend sur Ubuntu</strong></p><pre>sh ./mvnw -B -ntp clean verify</pre>
+<div class="refs"><a href="../Jenkinsfile" target="_blank">Jenkinsfile</a>
+<a href="#preuve-jenkins-junit">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b2-2"><div class="top"><h3>Testcontainers, JUnit et MockMvc</h3><span class="tag ">Tests locaux</span></div><p>Testcontainers lance un vrai MySQL temporaire. Je vérifie le parcours entreprise, le cycle de vie des projets et des détails, les références invalides et le refus d’une suppression qui laisserait des données incohérentes.</p><p class="demo"><strong>À montrer · </strong>Les suites Maven de référence ont validé 8 tests Organisations et 3 Projets. Le second passage Java AIOps porte sur 8 tests ciblés qui se recoupent avec le premier. Je ne les additionne pas.</p>
+<div class="refs"><a href="../services/projects/src/test/java/tn/esprit/projects/TeamAssignmentsTest.java" target="_blank">services/projects/src/test/java/tn/esprit/projects/TeamAssignmentsTest.java</a>
+<a target="_blank" href="../output/verification/maven.txt">Rapport local ↗</a>
+</div></div>
+<div class="bonus" id="b2-3"><div class="top"><h3>Angular, Vitest et Playwright</h3><span class="tag ">Tests locaux</span></div><p>Vitest teste les composants et services Angular. Playwright utilise Chromium pour tester le système depuis l’écran. Le scénario Entreprises crée une ligne, recharge, modifie, annule une suppression puis la confirme.</p><p class="demo"><strong>À montrer · </strong>Cinq tests Angular ont réussi. Les sept scénarios Playwright de la démo enrichie incluent le mobile, une réponse 503 simulée et l’export AIOps. Sur K3s, le parcours entreprise a été vérifié séparément.</p>
+<p><strong>Dans backend sur Ubuntu</strong></p><pre>npm --prefix frontend test -- --watch=false</pre>
+<div class="refs"><a href="../frontend/e2e/companies.spec.ts" target="_blank">frontend/e2e/companies.spec.ts</a>
+<a href="#preuve-playwright-k3s">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b2-4"><div class="top"><h3>SonarQube, Quality Gate et JaCoCo</h3><span class="tag ">Mesures distinctes</span></div><p>JaCoCo indique quelles lignes les tests exécutent. SonarQube importe le rapport et applique ses propres critères de qualité. Un statut PASSED peut coexister avec une faible couverture globale.</p><p class="demo"><strong>À montrer · </strong>Sur le nº 9, 5 lignes sur 70 étaient couvertes. Lors des essais Maven plus récents, Organisations atteint 308/446 et Projets passe de 10/69 à 66/69. Ce sont des mesures JaCoCo locales. Les deux nouvelles portes Sonar restent à confirmer.</p>
+<div class="refs"><a href="../backend/pom.xml" target="_blank">backend/pom.xml</a>
+<a href="#preuve-sonar-gate">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b2-5"><div class="top"><h3>Déclenchement, notifications et publication conditionnelle</h3><span class="tag wait">À valider</span></div><p>Le Jenkinsfile prévoit un webhook GitHub et une vérification Git toutes les cinq minutes. Il sépare les builds des deux services, les contrôles Python, les tests conteneurisés et les deux analyses Sonar. Il empêche les builds simultanés du job.</p><p class="demo"><strong>À montrer · </strong>Le plugin Email Extension cible l’échec puis le retour au succès. SMTP, destinataire protégé et activation sont nécessaires. Je ne revendique ni e-mail reçu ni publication Docker Hub. Il faut d’abord protéger Jenkins, dont l’accès anonyme a été constaté.</p>
+<details><summary>Dérouler les neuf étapes du Jenkinsfile actuel</summary>
+<ol><li>Organisations · Maven, JUnit et JaCoCo.</li><li>Projets · compilation et tests indépendants sur MySQL temporaire.</li><li>Angular · installation reproductible, tests et compilation.</li><li>Python · génération des explications, alertes et détection.</li><li>Tests de publication sur un registre simulé.</li><li>Images · construction, Compose isolé, Playwright, Trivy et Syft. Le nettoyage est prévu même après un échec.</li><li>Analyse SonarQube du backend Organisations.</li><li>Analyse SonarQube du service Projets.</li><li>Publication et signature sous conditions.</li></ol>
+<p>Les actions de fin de build gèrent les notifications. Cette liste décrit le code local et ne remplace pas les journaux de l’exécution nº 9.</p></details><div class="refs"><a href="../Jenkinsfile" target="_blank">Jenkinsfile</a>
+</div></div>
+</div>
+<div class="chapter" id="securite"><h2><em>03</em>DevSecOps et chaîne de confiance</h2><p class="lead">Je suis une image depuis son inventaire logiciel jusqu’à son admission dans Kubernetes. Chaque outil répond à une question différente.</p>
+<div class="bonus" id="b3-1"><div class="top"><h3>Trivy · quelles vulnérabilités ?</h3><span class="tag ">Jenkins nº 9</span></div><p>Je sépare les paquets du système et les bibliothèques applicatives. Le contrôle du dépôt bloque les vulnérabilités HIGH ou CRITICAL lorsqu’une version corrective existe.</p><p class="demo"><strong>À montrer · </strong>Quatre rapports sont archivés. Le rapport système du backend recense 53 MEDIUM et 15 LOW. Le passage du contrôle ne signifie donc pas que l’image est sans risque.</p>
+<div class="refs"><a href="../ci/check-image-vulnerabilities.py" target="_blank">ci/check-image-vulnerabilities.py</a>
+<a href="#preuve-trivy">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b3-2"><div class="top"><h3>Syft et CycloneDX · quels composants ?</h3><span class="tag ">Jenkins nº 9</span></div><p>Syft produit une nomenclature logicielle, appelée SBOM, au format CycloneDX. Elle permet de retrouver quelle version d’une dépendance était présente lors du build.</p><p class="demo"><strong>À montrer · </strong>Ouvrir backend.cdx.json ou frontend.cdx.json dans les artefacts Jenkins. Le SBOM recense les composants. Les rapports Trivy associent des vulnérabilités connues à ces composants.</p>
+<div class="refs"><a href="../ci/scan-images.sh" target="_blank">ci/scan-images.sh</a>
+<a href="#preuve-sbom">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b3-3"><div class="top"><h3>Intégrité, digest et Cosign</h3><span class="tag ">Laboratoire</span></div><p>Je vérifie les sommes SHA-256 des archives et l’identité des images rechargées. Un tag peut changer de cible. Le digest désigne un contenu précis. Cosign signe ce digest et vérifie la signature avec la clé publique.</p><p class="demo"><strong>À montrer · </strong>Deux preuves de signature sont archivées pour le registre du laboratoire. La procédure locale utilise une clé de laboratoire et ignore le journal de transparence. Cette preuve ne couvre pas une nouvelle publication publique.</p>
+<div class="refs"><a href="../ci/sign-lab-release.sh" target="_blank">ci/sign-lab-release.sh</a>
+<a href="#preuve-cosign">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b3-4"><div class="top"><h3>Admission Kubernetes et Kyverno</h3><span class="tag ">Laboratoire</span></div><p>La politique d’admission native vérifie le registre et la forme de la référence par digest. Kyverno contrôle la signature. Les deux vérifications interviennent avant que le workload soit accepté.</p><p class="demo"><strong>À montrer · </strong>Montrer le cas accepté puis les refus d’un tag, d’un autre dépôt, d’un digest non signé et d’un initContainer non signé. Les tests utilisent des demandes d’admission contrôlées.</p>
+<div class="refs"><a href="../infra/kyverno/check-release-admission.sh" target="_blank">infra/kyverno/check-release-admission.sh</a>
+<a href="#preuve-reject-images">Voir la preuve ↓</a>
+<a href="#preuve-admit-signed">Admission des images signées</a>
+</div></div>
+<div class="bonus" id="b3-5"><div class="top"><h3>Durcissement des Pods et droits de lecture</h3><span class="tag ">Configuration</span></div><p>Le chart interdit l’élévation de privilèges, retire les capacités Linux, utilise un système de fichiers racine en lecture seule pour les services concernés et désactive le montage automatique du jeton. Les accès du Control Center sont définis par RBAC.</p><p class="demo"><strong>À montrer · </strong>Dans la variante Projets, une NetworkPolicy limite l’entrée sur le port métier au backend. La variante n’est pas activée dans la démo K3s à trois composants. Ne jamais projeter les valeurs d’un Secret.</p>
+<p><strong>Dans la VM</strong></p><pre>k get networkpolicy -n &quot;$app&quot;</pre>
+<div class="refs"><a href="../infra/helm/gestion-projets/templates/backend.yaml" target="_blank">infra/helm/gestion-projets/templates/backend.yaml</a>
+</div></div>
+<div class="bonus" id="b3-6"><div class="top"><h3>Docker Hub et garde-fous de livraison</h3><span class="tag wait">Simulation</span></div><p>Le dépôt cible est raghed1/raghedselmi_4actuariat_projetdevops. Les tags distinguent organisations, projects et frontend. La publication exige la branche main et PUBLISH_DOCKER_HUB.</p><p class="demo"><strong>À montrer · </strong>Quatre tests contrôlent le refus d’un ancien lot à deux images, de métadonnées vides et d’une archive altérée, puis les trois tags et les vérifications dans une publication simulée. La simulation n’effectue aucun push réel.</p>
+<p><strong>Racine du dépôt sous Linux</strong></p><pre>python3 -m unittest discover -s ci -v</pre>
+<div class="refs"><a href="../ci/test_release.py" target="_blank">ci/test_release.py</a>
+<a target="_blank" href="../output/verification/release.txt">Rapport local ↗</a>
+</div></div>
+</div>
+<div class="chapter" id="gitops"><h2><em>04</em>GitOps et livraison progressive</h2><p class="lead">Je montre la différence entre rétablir une configuration Git et rejeter une révision qui dégrade le service.</p>
+<div class="bonus" id="b4-1"><div class="top"><h3>Helm et séparation des environnements</h3><span class="tag ">K3s</span></div><p>Un chart produit les Deployments, les Services, le StatefulSet, le stockage et la configuration Nginx. Les valeurs sélectionnent les images et les namespaces. Les modèles refusent une référence applicative sans digest SHA-256.</p><p class="demo"><strong>À montrer · </strong>La recette utilise gestion-projets-release et gestion-projets-data. La démonstration utilise gestion-projets-demo et gestion-projets-demo-data. La variante à deux services Java est activable avec projects.enabled et une image Projets signée.</p>
+<p><strong>Terminal Ubuntu préparé plus haut</strong></p><pre>k get deploy,svc -n &quot;$app&quot;
+k get statefulset,pvc -n &quot;$db&quot;</pre>
+<div class="refs"><a href="../infra/helm/gestion-projets/values.yaml" target="_blank">infra/helm/gestion-projets/values.yaml</a>
+<a href="#preuve-helm-deploy">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b4-2"><div class="top"><h3>Argo CD · synchronisation et correction automatique</h3><span class="tag ">K3s</span></div><p>Argo CD compare Git à l’état du cluster. En recette, selfHeal est activé et prune est désactivé. Le script de promotion vérifie que le commit approuvé est toujours en tête de staging et qu’il peut faire avancer demo sans réécrire son historique. Le dépôt GitOps de la VM est distinct du fork GitHub.</p><p class="demo"><strong>À montrer · </strong>Une modification volontaire du ConfigMap Nginx de recette a été corrigée. Synced décrit l’alignement Git et Healthy la santé des ressources. Le test métier reste indispensable.</p>
+<p><strong>Terminal Ubuntu préparé plus haut</strong></p><pre>k get applications -n argocd
+k get configmap -n gestion-projets-release</pre>
+<details><summary>Comparer la révision Git à celle d’Argo CD</summary>
+<p>Dans la VM, ces commandes de lecture affichent les branches du dépôt GitOps puis la révision observée par chaque Application. Une révision GitOps désigne la configuration de déploiement. Le digest désigne le contenu de l’image.</p>
+<pre>git --git-dir="$HOME/devops-kubernetes-lab/gitops/http/gestion-projets.git" show-ref --heads
+k get applications -n argocd -o custom-columns=APP:.metadata.name,BRANCHE:.spec.source.targetRevision,REVISION:.status.sync.revision
+k get deployments -n "$app" -o custom-columns=DEPLOIEMENT:.metadata.name,IMAGE:.spec.template.spec.containers[0].image</pre>
+<a href="../infra/gitops/promote-demo.sh" target="_blank">Lire le contrôle de promotion</a></details><div class="refs"><a href="../infra/gitops/lab-application.yaml" target="_blank">infra/gitops/lab-application.yaml</a>
+<a href="#preuve-gitops-heal">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b4-3"><div class="top"><h3>Argo Rollouts, Traefik et Prometheus</h3><span class="tag ">Essai contrôlé</span></div><p>Le test canary vise un proxy d’API dédié à la lecture des entreprises. Traefik oriente 25 % du trafic vers le candidat. Après 45 secondes, l’analyse utilise des fenêtres de 30 secondes. Il faut au moins 20 requêtes, au plus 2 % de 5xx et un p95 inférieur ou égal à 750 ms.</p><p class="demo"><strong>À montrer · </strong>Sans requête, l’analyse reste indécise. Le candidat sain a présenté un ratio 5xx nul et un p95 voisin de 50 ms. En mode de panne, le proxy renvoie 503, le ratio atteint 100 % et Traefik rétablit le routage sain. Les décisions reposent sur les métriques.</p>
+<p><strong>Terminal Ubuntu préparé plus haut</strong></p><pre>k get rollouts,analysisruns -n gestion-projets-release</pre>
+<div class="refs"><a href="../infra/rollouts/analysis.yaml" target="_blank">infra/rollouts/analysis.yaml</a>
+<a href="#preuve-canary-abort">Voir la preuve ↓</a>
+<a href="#preuve-canary-hold">Trafic insuffisant</a>
+<a href="#preuve-canary-promote">Analyse d’une révision saine</a>
+</div></div>
+</div>
+<div class="chapter" id="observabilite"><h2><em>05</em>Supervision et fiabilité</h2><p class="lead">Une alerte système et une panne visible par l’utilisateur ne sont pas équivalentes. Je compare les métriques de ressources, les erreurs et les temps de réponse.</p>
+<div class="bonus" id="b5-1"><div class="top"><h3>Actuator, Micrometer et Prometheus</h3><span class="tag ">Compose</span></div><p>Actuator expose la santé et les métriques sur 8082. Prometheus lit /actuator/prometheus toutes les 15 secondes pour backend et projects. Je suis le débit, le taux de 5xx, la moyenne, le p95, le p99, le CPU et la mémoire JVM.</p><p class="demo"><strong>À montrer · </strong>Dans Monitoring, comparer les deux cibles et vérifier l’heure. up = 1 signifie que Prometheus a pu collecter les métriques. Une création suivie d’une lecture teste le fonctionnement métier.</p>
+<p><strong>PromQL · deux requêtes séparées</strong></p><pre>up{job=~&quot;backend|projects&quot;}
+sum by(job)(rate(http_server_requests_seconds_count[5m]))</pre>
+<div class="refs"><a href="../monitoring/prometheus/prometheus.yml" target="_blank">monitoring/prometheus/prometheus.yml</a>
+</div></div>
+<div class="bonus" id="b5-2"><div class="top"><h3>Grafana et tableaux de bord provisionnés</h3><span class="tag ">Compose</span></div><p>La source Prometheus et le tableau Grafana sont définis par des fichiers versionnés. Le sélecteur du service adapte les requêtes. Les graphes du Control Center passent par le backend Spring, qui consulte Prometheus.</p><p class="demo"><strong>À montrer · </strong>Afficher la latence p95 et préciser que 95 % des observations sont estimées sous cette valeur. Une série sans échantillon doit rester absente. Un zéro inventé donnerait une fausse impression de bonne santé.</p>
+<div class="refs"><a href="../monitoring/grafana/dashboards/backend.json" target="_blank">monitoring/grafana/dashboards/backend.json</a>
+</div></div>
+<div class="bonus" id="b5-3"><div class="top"><h3>Alertmanager, webhook et déduplication</h3><span class="tag ">Historique</span></div><p>Prometheus évalue les règles de disponibilité, d’erreurs et de latence. Alertmanager regroupe les événements. Le récepteur distingue ouverture et résolution et évite de produire deux rapports pour une même livraison.</p><p class="demo"><strong>À montrer · </strong>Le scénario archivé montre les deux états. Le profil Compose de base utilise un récepteur local. Le profil incidents ajoute un webhook. Les e-mails Jenkins sont un autre circuit.</p>
+<div class="refs"><a href="../mlops/alert_webhook.py" target="_blank">mlops/alert_webhook.py</a>
+<a href="#preuve-alert-lifecycle">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b5-4"><div class="top"><h3>SLO et budget d’erreur</h3><span class="tag ">Compose</span></div><p>L’objectif du laboratoire est de servir 99 % des requêtes instrumentées sans 5xx sur cinq minutes. Les requêtes Actuator sont exclues. Il faut au moins 100 requêtes estimées et 18 collectes réussies. Une erreur 4xx reste distincte d’un défaut serveur.</p><p class="demo"><strong>À montrer · </strong>À 0,5 % de 5xx il reste 50 % du budget. À 2 %, le budget atteint −100 %. Une minute de dépassement déclenche la règle. Les 250 lectures de démonstration ont répondu 200. Le budget observé était de 100 % pour les deux services sur la fenêtre enregistrée.</p>
+<p><strong>Racine du dépôt avec promtool</strong></p><pre>promtool test rules monitoring/prometheus/rules.test.yml</pre>
+<div class="refs"><a href="../monitoring/prometheus/rules.yml" target="_blank">monitoring/prometheus/rules.yml</a>
+<a target="_blank" href="../output/verification/aiops-traffic.json">Rapport local ↗</a>
+</div></div>
+</div>
+<div class="chapter" id="performance"><h2><em>06</em>Performance, optimisation et reprise</h2><p class="lead">Je présente aussi les tests en échec. Ils expliquent pourquoi j’ai isolé le chemin réseau et mesuré le résultat d’une optimisation.</p>
+<div class="bonus" id="b6-1"><div class="top"><h3>k6 · débit, latence et itérations perdues</h3><span class="tag wait">Résultats mixtes</span></div><p>k6 lance des requêtes à cadence imposée. Les seuils exigent au moins 99 % de contrôles réussis, moins de 1 % d’erreurs, un p95 sous 250 ms et aucune itération perdue. Une réponse rapide ne suffit pas si la charge prévue n’a pas été produite.</p><p class="demo"><strong>À montrer · </strong>Sur cinq essais de référence, quatre ont raté un seuil. À 50 requêtes par seconde, la passerelle a atteint 49,96 avec un p95 de 28 ms mais deux itérations ont été perdues. Comparer aussi l’emplacement du générateur et le trajet réseau.</p>
+<div class="refs"><a href="../performance/companies.js" target="_blank">performance/companies.js</a>
+<a href="#preuve-k6-3">Voir la preuve ↓</a>
+<a href="#preuve-k6-1">k6 · Ubuntu VM · Gateway · 20 req/s</a>
+<a href="#preuve-k6-2">k6 · Ubuntu VM · Backend · 20 req/s</a>
+<a href="#preuve-k6-4">k6 · Windows SSH · Gateway · 20 req/s</a>
+<a href="#preuve-k6-5">k6 · Windows SSH · Backend · 20 req/s</a>
+</div></div>
+<div class="bonus" id="b6-2"><div class="top"><h3>Nginx · optimisation gzip</h3><span class="tag ">Historique</span></div><p>J’ai comparé deux essais par variante à débit cible identique. La compression JSON fait passer la médiane des octets reçus par requête de 226 670 à 7 508, soit 96,7 % de réduction.</p><p class="demo"><strong>À montrer · </strong>Le p95 médian passe de 76,52 à 64,28 ms à 20,01 requêtes/s dans les deux cas. Les 96,7 % concernent la quantité de données. Deux répétitions permettent une démonstration limitée.</p>
+<div class="refs"><a href="../performance/compare-gateways.py" target="_blank">performance/compare-gateways.py</a>
+<a href="#preuve-k6-optimization">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b6-3"><div class="top"><h3>Résilience · remplacement d’un Pod</h3><span class="tag ">Exercice historique</span></div><p>J’ai observé le remplacement d’un Pod backend et sondé l’API jusqu’au premier HTTP 200. Le Deployment cherche à maintenir le nombre de réplicas. Avec une seule réplique, il peut y avoir une interruption.</p><p class="demo"><strong>À montrer · </strong>Le Pod est devenu prêt en 180,892 s. L’API a répondu 200 en 189,480 s après 69 sondes en échec. Cet exercice ne démontre pas le basculement d’un nœud complet.</p>
+<p><strong>Terminal Ubuntu préparé plus haut</strong></p><pre>k get deploy,pods -n &quot;$app&quot; -o wide</pre>
+<div class="refs"><a href="../recovery/pod-drill.sh" target="_blank">recovery/pod-drill.sh</a>
+<a href="#preuve-pod-recovery">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b6-4"><div class="top"><h3>MySQL · restauration vérifiée</h3><span class="tag ">Exercice historique</span></div><p>Un PVC conserve les données d’un Pod remplacé. Une sauvegarde indépendante permet de récupérer des données perdues. L’exercice restaure vers un schéma séparé et compare nombres de lignes et sommes de contrôle.</p><p class="demo"><strong>À montrer · </strong>La restauration logique a duré 4,99 s. Cinq tables applicatives ont été contrôlées. Trois lignes synthétiques ont été restaurées dans un essai distinct. Cette durée ne représente pas une garantie de reprise de toute la plateforme.</p>
+<div class="refs"><a href="../recovery/mysql-restore-drill.sh" target="_blank">recovery/mysql-restore-drill.sh</a>
+<a href="#preuve-mysql-restore">Voir la preuve ↓</a>
+</div></div>
+</div>
+<div class="chapter" id="intelligence"><h2><em>07</em>IA, MLOps et diagnostic</h2><p class="lead">Je présente deux expériences distinctes. La première compare des détecteurs sur un incident rejoué. La seconde surveille en continu les ressources des deux microservices.</p>
+<div class="bonus" id="b7-1"><div class="top"><h3>Rejeu hors ligne · médiane et MAD</h3><span class="tag ">Expérience MLflow</span></div><p>Une référence glissante utilise la médiane et la médiane des écarts absolus, ou MAD. Les entrées sont la proportion d’échecs et la latence p95 d’une fenêtre de cinq sondes. Les traces saines d’entraînement et de calibration sont synthétiques. L’incident de la VM est réservé à l’essai.</p><p class="demo"><strong>À montrer · </strong>La référence statistique détecte cet incident en 14,679 s avec sept faux épisodes sur 1 200 sondes saines. Plusieurs sondes consécutives peuvent appartenir à un seul épisode. Je distingue donc le nombre d’épisodes du pourcentage de sondes faussement positives.</p>
+<div class="refs"><a href="../mlops/evaluate.py" target="_blank">mlops/evaluate.py</a>
+<a href="#preuve-rolling_mad">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b7-2"><div class="top"><h3>Isolation Forest · compromis de détection</h3><span class="tag ">Expérience MLflow</span></div><p>Les arbres isolent les observations par des séparations aléatoires. Les observations isolées en peu de séparations paraissent atypiques. Sur le même incident rejoué, le modèle a détecté l’écart en 1,026 s.</p><p class="demo"><strong>À montrer · </strong>Cela représente un délai environ 14 fois plus court sur cet incident, avec onze faux épisodes contre sept. Le taux de points faussement positifs passe de 2,833 % à 3,333 %. Ce résultat ne prédit pas le délai des modèles CPU et mémoire.</p>
+<div class="refs"><a href="../mlops/datasets.py" target="_blank">mlops/datasets.py</a>
+<a href="#preuve-isolation_forest">Voir la preuve ↓</a>
+</div></div>
+<div class="bonus" id="b7-3"><div class="top"><h3>MLflow · entraînement et registre</h3><span class="tag wait">Deux candidats</span></div><p>Les nouveaux modèles utilisent des données Prometheus réelles et non étiquetées. Pour chaque service, les premiers 75 % entraînent 64 arbres. Le reste calibre le seuil au quantile supérieur de 95 %. MLflow conserve les paramètres, les données, leur empreinte et les modèles JSON.</p><p class="demo"><strong>À montrer · </strong>Organisations compte 36 points d’entraînement et 13 de calibration. Projets en compte 36 et 12. Chaque service possède sa version 1. Le statut READY du registre signifie que l’artefact est disponible. Les modèles restent candidats.</p>
+<div class="refs"><a href="../mlops/train_shadow.py" target="_blank">mlops/train_shadow.py</a>
+<a target="_blank" href="../output/verification/aiops-audit.json">Rapport local ↗</a>
+</div></div>
+<div class="bonus" id="b7-4"><div class="top"><h3>Inférence continue et dérive</h3><span class="tag wait">Observation seule</span></div><p>Le collecteur recalcule les 30 dernières minutes et exclut les points utilisés pour l’entraînement et la calibration. Deux dépassements consécutifs à 15 secondes d’intervalle confirment un épisode. Un trou interrompt la série. Spring refuse un instantané âgé d’au moins 60 secondes.</p><p class="demo"><strong>À montrer · </strong>La dérive compare les médianes de 12 points consécutifs à la référence, avec une échelle robuste. Un écart de 3 est indicatif. Montrer la courbe et le budget côte à côte. Une anomalie de CPU ne prouve pas une panne.</p>
+<div class="refs"><a href="../mlops/shadow.py" target="_blank">mlops/shadow.py</a>
+<a target="_blank" href="../output/verification/aiops-traffic.json">Rapport local ↗</a>
+</div></div>
+<div class="bonus" id="b7-5"><div class="top"><h3>Audit des scores et export des preuves</h3><span class="tag ">Vérifié localement</span></div><p>L’export JSON du Control Center contient les mesures, les épisodes, le seuil, le numéro de version et l’identifiant MLflow. Le vérificateur retrouve les arbres locaux, vérifie le jeu d’entraînement et recalcule chaque score.</p><p class="demo"><strong>À montrer · </strong>Les 27 scores Organisations et les 30 scores Projets ont été reproduits. Une modification volontaire d’un score a été rejetée. L’audit vérifie la reproductibilité du calcul. Il ne garantit ni l’origine des sondes ni la précision prédictive.</p>
+<details><summary>Rejouer l’audit local des 57 scores</summary><p>Depuis la racine du dépôt sous Windows, avec l’environnement Python MLflow de la démonstration et le registre local d’origine. Si le dossier temporaire a été nettoyé, utiliser un environnement avec les dépendances de <code>mlops/requirements.txt</code>.</p>
+<pre>&amp; "$env:TEMP/raghed-mlops-live/Scripts/python.exe" mlops/verify_shadow.py output/verification/aiops-traffic.json output/verification/live-training.json</pre>
+<p>Vérifier les champs <code>run</code>, <code>version</code> et <code>verifiedScores</code>. Le registre SQLite se trouve dans <code>output/shadow/runs.db</code>. Cette démonstration fonctionne sans ouvrir l’interface web de MLflow.</p></details><div class="refs"><a href="../mlops/verify_shadow.py" target="_blank">mlops/verify_shadow.py</a>
+<a target="_blank" href="../output/verification/aiops-audit.json">Rapport local ↗</a>
+</div></div>
+<div class="bonus" id="b7-6"><div class="top"><h3>Ollama · rapport d’incident et mode de secours</h3><span class="tag ">Historique</span></div><p>Le modèle local choisit un résumé et une première vérification dans des options autorisées par le programme. Les valeurs numériques proviennent des preuves. Le runbook propose de vérifier les Pods, la route API et les révisions déployées.</p><p class="demo"><strong>À montrer · </strong>À l’ouverture, Ollama a sélectionné le rapport. À la résolution, le mécanisme de secours a produit le rapport. Une sortie invalide ou un délai dépassé ne doit pas supprimer la preuve. Les conseils de la page AIOps sont déterministes. Aucun agent IA ne modifie le cluster.</p>
+<div class="refs"><a href="../mlops/explain.py" target="_blank">mlops/explain.py</a>
+<a href="#preuve-alert-lifecycle">Voir la preuve ↓</a>
+</div></div>
+</div>
+<div id="centre"><h2><em>08</em>DevOps Control Center · les dix pages</h2>
+<section><p>« J’ai ajouté un module Angular à l’application. Le backend Spring interroge les outils et retourne au navigateur les données nécessaires. Le module fonctionne en lecture seule. Il différencie les données en direct, les résultats enregistrés et les sources indisponibles. »</p>
+<p>Le catalogue historique est servi par <code>/api/control-center/evidence</code>. Les intégrations utilisent <code>/api/control-center/tools/{id}</code>. L’inférence utilise <code>/api/control-center/aiops</code>. Un export JSON permet de vérifier un score sans exposer les clés.</p></section>
+<section class="warn">Les liens ci-dessous supposent que la pile enrichie et son tunnel local 18090 sont actifs. Si tu présentes uniquement K3s, ouvre les preuves intégrées ci-dessous et annonce leur date. Les opérations sensibles restent indisponibles dans l’interface.</section><div class="tiles">
+<section><a href="http://127.0.0.1:18090/devops" target="_blank">Vue d’ensemble ↗</a><p>Distinguer la santé des intégrations et le dernier résultat connu.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/ci" target="_blank">CI/CD ↗</a><p>Sélectionner le build nº 9 et retrouver les tests publiés.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/security" target="_blank">Sécurité ↗</a><p>Comparer une liste de CVE et un inventaire de dépendances.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/gitops" target="_blank">Kubernetes &amp; GitOps ↗</a><p>Expliquer la différence entre disponibilité et synchronisation.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/monitoring" target="_blank">Monitoring ↗</a><p>Changer la métrique et la fenêtre. Comparer p95 et p99.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/aiops" target="_blank">AIOps &amp; fiabilité ↗</a><p>Basculer entre les deux services puis exporter la preuve JSON.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/validation" target="_blank">Validation Lab ↗</a><p>Filtrer les échecs. Ouvrir un rapport et son empreinte.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/delivery" target="_blank">Canary &amp; k6 ↗</a><p>Comparer les trois décisions du canary et les résultats de charge.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/recovery" target="_blank">Recovery &amp; AIOps ↗</a><p>Comparer le temps de récupération et les délais des détecteurs.</p></section>
+<section><a href="http://127.0.0.1:18090/devops/operations" target="_blank">Opérations ↗</a><p>Montrer le mode lecture seule et expliquer les besoins d’autorisation.</p></section>
+</div></div><div id="preuves"><h2>Résultats à commenter</h2>
+<div class="charts">
+<section><h3>Couverture JaCoCo</h3>
+<p>Jenkins nº 9 · <b>7,1 %</b></p><meter min="0" max="100" value="7.1"></meter>
+<p>Organisations · local · <b>69,1 %</b></p><meter min="0" max="100" value="69.1"></meter>
+<p>Projets · avant · <b>14,5 %</b></p><meter min="0" max="100" value="14.5"></meter>
+<p>Projets · après · <b>95,7 %</b></p><meter min="0" max="100" value="95.7"></meter>
+</section>
+<section><h3>Délai sur l’incident rejoué</h3>
+<p>Médiane et MAD · <b>14,679 s</b></p><meter min="0" max="14.679" value="14.679"></meter>
+<p>Isolation Forest · <b>1,026 s</b></p><meter min="0" max="14.679" value="1.026"></meter>
+</section>
+<section><h3>Faux épisodes · 1 200 sondes</h3>
+<p>Médiane et MAD · <b>7 </b></p><meter min="0" max="11" value="7"></meter>
+<p>Isolation Forest · <b>11 </b></p><meter min="0" max="11" value="11"></meter>
+</section>
+</div><details><summary>Mesures complémentaires · exports locaux de la version enrichie</summary>
+<p>Les rapports sont issus de campagnes distinctes. Les huit tests Java ciblés, les dix tests Python AIOps et les sept scénarios Playwright ont été exécutés séparément. Le catalogue initial garde son ancien statut pour les résultats non collectés à sa date.</p>
+<div class="proof"><strong>resource-shadow-backend · v1</strong><p>Exécution <code>67a32989042d4d6dbd1b098bee42491f</code></p>
+    <p>27 scores recalculés · p95 de la fenêtre 38.76 ms · budget restant 100 %</p>
+    <p>SHA-256 du jeu de données <code>ed2832b12db0fe2b4fe95d8cc371265b17c2b1f280533cbf93d99dd95fea50f4</code></p></div>
+<div class="proof"><strong>resource-shadow-projects · v1</strong><p>Exécution <code>a5e7f2b0bfde4e07873d662e41820cb5</code></p>
+    <p>30 scores recalculés · p95 de la fenêtre 35.76 ms · budget restant 100 %</p>
+    <p>SHA-256 du jeu de données <code>ed2832b12db0fe2b4fe95d8cc371265b17c2b1f280533cbf93d99dd95fea50f4</code></p></div>
+<p>Ces mesures correspondent à une fenêtre enregistrée du laboratoire. Au contrôle des sources du 18 décembre 2026, six intégrations sur sept répondaient. SonarQube était non configuré sur cette pile. Le nombre de requêtes calculé par Prometheus est extrapolé. Le parcours via le backend et le service Projets peut compter deux traitements pour une même requête du navigateur.</p><div class="refs"><a href="aiops.md">Guide AIOps</a><a href="../output/preuves-aiops.zip">Archive AIOps locale</a><a href="../output/validation-c79826f.zip">Tests des microservices</a><a href="../output/soutenance/controle.txt">Contrôle Kubernetes</a></div></details>
+<h2>Validation Lab · 27 fiches historiques</h2><p>Catalogue du 2026-12-13. Les résultats ci-dessous sont intégrés à cette page. Un contrôle réussi peut correspondre au refus attendu d’une image ou au blocage attendu d’un déploiement.</p>
+<div class="toolbar"><select id="filter" aria-label="Résultat des contrôles"><option value="">Tous les résultats</option>
+<option value="passed">Réussi · 22</option>
+<option value="failed">Échec · 4</option>
+<option value="unverified">Non vérifié · 1</option>
+</select><button id="openall">Déplier les preuves</button></div>
+<details id="preuve-sonar-gate" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Quality Gate SonarQube</summary>
+<p><strong>Objectif · </strong>Le Quality Gate accepte le build analysé.</p>
+<p><strong>Observé · </strong>Quality Gate : PASSED. JaCoCo : 5/70 lignes exécutées.</p>
+<p><strong>Date · </strong>2026-12-12T13:10:08.011000+00:00</p>
+<p><strong>Contexte · </strong>Jenkins #9</p>
+<div class="proof"><b>Journal Jenkins · résultat Quality Gate</b><p>Quality Gate : PASSED. JaCoCo : 5/70 lignes exécutées.</p><p>SHA-256 · <code>f6cac40aafc58857e591f174523957d9839bf54134eaefed210b1811350d87f3</code></p></div>
+</details>
+<details id="preuve-jenkins-junit" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Résultat JUnit agrégé Jenkins</summary>
+<p><strong>Objectif · </strong>Consulter les résultats publiés par Jenkins.</p>
+<p><strong>Observé · </strong>Jenkins rapporte 2 test(s), 0 échec(s), 0 ignoré(s).</p>
+<p><strong>Date · </strong>2026-12-12T13:10:08.011000+00:00</p>
+<p><strong>Contexte · </strong>Jenkins #9</p>
+<div class="proof"><b>Métadonnées Jenkins · build.xml</b><p>Jenkins rapporte 2 test(s), 0 échec(s), 0 ignoré(s).</p><p>SHA-256 · <code>3741ebf740378efc9e20c08b49eddf7d31dd1fbd3ad74260ec4b0e1c7425bb58</code></p></div>
+</details>
+<details id="preuve-trivy" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Génération des rapports Trivy</summary>
+<p><strong>Objectif · </strong>Archiver les quatre analyses OS et bibliothèques.</p>
+<p><strong>Observé · </strong>4 rapport(s) Trivy archivé(s).</p>
+<p><strong>Date · </strong>2026-12-12T13:10:08.011000+00:00</p>
+<p><strong>Contexte · </strong>Jenkins #9</p>
+<div class="proof"><b>backend.os.trivy.json</b><p>LOW 15 · MEDIUM 53</p><p>SHA-256 · <code>72c6eae3a2a057de24cf45bf32f4fc7c2dff94dd75ceacc1a98b387290abee1f</code></p></div>
+<div class="proof"><b>backend.libraries.trivy.json</b><p>Aucune vulnérabilité dans ce rapport.</p><p>SHA-256 · <code>394ec23d1a3bbb860741982db87b6b45d0747d8af601395f4a5aad6d8dcbcbce</code></p></div>
+<div class="proof"><b>frontend.os.trivy.json</b><p>Aucune vulnérabilité dans ce rapport.</p><p>SHA-256 · <code>cf263b7cad7356e024168127cd1356fbd274d70f2cffb7943bd26086a0d11ac4</code></p></div>
+<div class="proof"><b>frontend.libraries.trivy.json</b><p>Aucune vulnérabilité dans ce rapport.</p><p>SHA-256 · <code>02486a0dc70c1b45742e15dbca045d886771648b29f9edca3b7c07db2b6ad431</code></p></div>
+</details>
+<details id="preuve-sbom" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Inventaires CycloneDX</summary>
+<p><strong>Objectif · </strong>Archiver les deux SBOM backend et frontend.</p>
+<p><strong>Observé · </strong>2 SBOM archivé(s).</p>
+<p><strong>Date · </strong>2026-12-12T13:10:08.011000+00:00</p>
+<p><strong>Contexte · </strong>Jenkins #9</p>
+<div class="proof"><b>backend.cdx.json</b><p>CycloneDX 1.7 · 4148 composants.</p><p>SHA-256 · <code>e3bdf89daf23f8af63ecc911144d4de819ce005d4ff1ab859a18b11014c5aebf</code></p></div>
+<div class="proof"><b>frontend.cdx.json</b><p>CycloneDX 1.7 · 1283 composants.</p><p>SHA-256 · <code>7dbd1d0af175ad7d7cbbbc7c52dffd618aed631a0815722eef28af2c046e05ec</code></p></div>
+</details>
+<details id="preuve-backend-tests" class="check" data-state="unverified"><summary><span class="tag wait">Non vérifié</span>Tests Maven</summary>
+<p><strong>Objectif · </strong>Consulter un rapport JUnit publié par le pipeline.</p>
+<p><strong>Observé · </strong>Aucun résultat importé pour cette entrée.</p>
+</details>
+<details id="preuve-frontend-tests" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Tests unitaires Angular</summary>
+<p><strong>Objectif · </strong>Exécuter les tests Angular et conserver le résultat JUnit.</p>
+<p><strong>Observé · </strong>5 test(s), 0 échec(s), 0 ignoré(s).</p>
+<p><strong>Date · </strong>2026-12-13T17:25:16.250Z</p>
+<p><strong>Durée · </strong>169 ms</p>
+<div class="proof"><b>junit.xml</b><p>5 test(s), 0 échec(s), 0 ignoré(s).</p><p>SHA-256 · <code>7eaf013044812dd143a1771cdadadb7a16a15d254c6ae2d348367de7b2ef3362</code></p></div>
+</details>
+<details id="preuve-control-center-tests" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Tests API du Control Center</summary>
+<p><strong>Objectif · </strong>Vérifier les adaptateurs en lecture et l’affichage des sources indisponibles.</p>
+<p><strong>Observé · </strong>4 test(s), 0 échec(s), 0 ignoré(s).</p>
+<p><strong>Durée · </strong>2646 ms</p>
+<div class="proof"><b>TEST-tn.esprit.backend.controlcenter.ControlCenterControllerTest.xml</b><p>4 test(s), 0 échec(s), 0 ignoré(s).</p><p>SHA-256 · <code>2bca84334c02cd058042de1e91d7d5907e743fdaf6f5994cf47767538264ebe5</code></p></div>
+</details>
+<details id="preuve-playwright-k3s" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Playwright sur Kubernetes</summary>
+<p><strong>Objectif · </strong>Créer une entreprise et la retrouver après rechargement.</p>
+<p><strong>Observé · </strong>1 test(s), 0 échec(s), 0 ignoré(s).</p>
+<p><strong>Date · </strong>2026-12-12T14:26:04.615Z</p>
+<p><strong>Durée · </strong>8153 ms</p>
+<p><strong>Contexte · </strong>K3s · gestion-projets</p>
+<div class="proof"><b>k3s-playwright.xml</b><p>1 test(s), 0 échec(s), 0 ignoré(s).</p><p>SHA-256 · <code>545d2ff445adb3a7c31c505c1a452e50590eb4522922c3f70e9a8600d321f31a</code></p></div>
+</details>
+<details id="preuve-cosign" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Vérification Cosign des images</summary>
+<p><strong>Objectif · </strong>Vérifier les signatures du backend et du frontend par digest.</p>
+<p><strong>Observé · </strong>Deux preuves de vérification Cosign archivées.</p>
+<p><strong>Contexte · </strong>Jenkins #9</p>
+<div class="proof"><b>backend.cosign.json</b><p>backend · sha256:ead49a7456c650dfabdedacb4121c413815b1a1ec8ea1fd0dfa425ee02a9ed88</p><p>SHA-256 · <code>9de4f717db9084efac2cce332e99bd8fcc54c1df34e965fb6df7cb0ad2055b13</code></p></div>
+<div class="proof"><b>frontend.cosign.json</b><p>frontend · sha256:6a431ad5e1ae6d06b3094eb123f0fa53d79026e297ccef768c014a80dd5a02e8</p><p>SHA-256 · <code>f9f0d699edfb0258e48983546acb9e0a3bc928a05fde9159588b8f0059d85177</code></p></div>
+</details>
+<details id="preuve-admit-signed" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Admission des images signées</summary>
+<p><strong>Objectif · </strong>Accepter les digests signés lors du dry-run serveur.</p>
+<p><strong>Observé · </strong>Résultat d’admission conforme aux attentes.</p>
+<p><strong>Contexte · </strong>K3s · Jenkins #9</p>
+<div class="proof"><b>kyverno-admission-results.txt</b><p>pod/signed-backend created (server dry run)
+pod/signed-frontend created (server dry run)</p><p>SHA-256 · <code>64df83f0406448ea7e4a54e2938b8ab01187f01546f0568881f8834b7bc5cc5d</code></p></div>
+</details>
+<details id="preuve-reject-images" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Refus des images hors politique</summary>
+<p><strong>Objectif · </strong>Bloquer les tags, les dépôts hors politique et les digests sans signature.</p>
+<p><strong>Observé · </strong>Résultat d’admission conforme aux attentes.</p>
+<p><strong>Contexte · </strong>K3s · Jenkins #9</p>
+<div class="proof"><b>kyverno-admission-results.txt</b><p>The pods &quot;tagged&quot; is invalid: : ValidatingAdmissionPolicy &#x27;gestion-projets-release-digests&#x27; with binding &#x27;gestion-projets-release-digests&#x27; denied request: Release containers must use a backend or frontend digest from the classroom registry.
+The pods &quot;other-repository&quot; is invalid: : ValidatingAdmissionPolicy &#x27;gestion-projets-release-digests&#x27; with binding &#x27;gestion-projets-release-digests&#x27; denied request: Release containers must use a backend or frontend digest from the classroom registry.
+Error from server: error when creating &quot;STDIN&quot;: admission webhook &quot;ivpol.validate.kyverno.svc-fail-finegrained-gestion-projets-release-signatures&quot; denied the request: Policy gestion-projets-release-signatures failed: Each release image must have a valid classroom Cosign signature.; verification details: image &quot;127.0.0.1:5000/gestion-projets/backend@sha256:9feb10d67c9598c67cce3e1046641dda125dd6c199e54400d351bcb11a6b89ef&quot;, attestor &quot;classroomKey&quot;: failed to verify cosign signatures: no signatures found
+Error from server: error when creating &quot;STDIN&quot;: admission webhook &quot;ivpol.validate.kyverno.svc-fail-finegrained-gestion-projets-release-signatures&quot; denied the request: Policy gestion-projets-release-signatures failed: Each release image must have a valid classroom Cosign signature.; verification details: image &quot;127.0.0.1:5000/gestion-projets/backend@sha256:9feb10d67c9598c67cce3e1046641dda125dd6c199e54400d351bcb11a6b89ef&quot;, attestor &quot;classroomKey&quot;: failed to verify cosign signatures: no signatures found</p><p>SHA-256 · <code>64df83f0406448ea7e4a54e2938b8ab01187f01546f0568881f8834b7bc5cc5d</code></p></div>
+</details>
+<details id="preuve-helm-deploy" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Déploiement Helm avec images signées</summary>
+<p><strong>Objectif · </strong>Vérifier le déploiement Helm et la disponibilité des charges.</p>
+<p><strong>Observé · </strong>Helm revision 3, Actuator UP, application et MySQL disponibles au moment du contrôle.</p>
+<p><strong>Contexte · </strong>K3s · démonstration</p>
+<div class="proof"><b>k3s-release-proof.txt</b><p>Status: deployed, revision 3
+{&quot;groups&quot;:[&quot;liveness&quot;,&quot;readiness&quot;],&quot;status&quot;:&quot;UP&quot;}</p><p>SHA-256 · <code>be02ceadd75385ccf8825a84653ef4f7604309266b42501a5bd3b78c0164d216</code></p></div>
+</details>
+<details id="preuve-gitops-heal" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Correction automatique du ConfigMap</summary>
+<p><strong>Objectif · </strong>Argo CD restaure la configuration déclarée dans Git.</p>
+<p><strong>Observé · </strong>Synced / Healthy. Le ConfigMap Nginx d’origine a été restauré.</p>
+<p><strong>Contexte · </strong>fedfcc2f8b3e664070ac90998ea6b1d26523b5d4</p>
+<div class="proof"><b>gitops-proof.txt</b><p>Argo CD application Synced Healthy fedfcc2f8b3e664070ac90998ea6b1d26523b5d4
+Argo CD restored the original Nginx ConfigMap after a live-only comment was added.</p><p>SHA-256 · <code>ca34ea1c0597237af64f99c3d19fbd1da5fbf8f41c74d3db29b7ad5e7c7316d3</code></p></div>
+</details>
+<details id="preuve-canary-hold" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Trafic insuffisant</summary>
+<p><strong>Objectif · </strong>Suspendre la promotion en l’absence d’échantillons.</p>
+<p><strong>Observé · </strong>Analyse inconclusive avec zéro requête.</p>
+<p><strong>Contexte · </strong>K3s · démonstration</p>
+<div class="proof"><b>canary-proof.txt</b><p>request-volume Inconclusive [0]</p><p>SHA-256 · <code>4b6e735fc06f19ce8d314a2a2b87af1b84af97572320b68669839fdae9ef934f</code></p></div>
+</details>
+<details id="preuve-canary-promote" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Analyse d’une révision saine</summary>
+<p><strong>Objectif · </strong>Vérifier les mesures d’erreurs et de latence avant promotion.</p>
+<p><strong>Observé · </strong>Mesures d’analyse réussies, ratio d’erreurs 0. La révision saine a répondu HTTP 200.</p>
+<p><strong>Contexte · </strong>K3s · démonstration</p>
+<div class="proof"><b>canary-proof.txt</b><p>p95-latency Successful [0.04991525423728813]
+http-5xx-ratio Successful [0]
+{&#x27;baseline:200&#x27;: 561, &#x27;healthy:200&#x27;: 421, &#x27;transport-error&#x27;: 3}
+p95-latency Successful [0.04750000000000001]
+{&#x27;fault:503&#x27;: 167, &#x27;healthy:200&#x27;: 890, &#x27;transport-error&#x27;: 1}</p><p>SHA-256 · <code>4b6e735fc06f19ce8d314a2a2b87af1b84af97572320b68669839fdae9ef934f</code></p></div>
+</details>
+<details id="preuve-canary-abort" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Abandon d’une révision en erreur</summary>
+<p><strong>Objectif · </strong>Revenir à la révision saine lorsque le taux d’erreurs dépasse le seuil.</p>
+<p><strong>Observé · </strong>Analyse HTTP 5xx en échec avec un ratio de 1. Traefik a restauré le routage vers la révision saine.</p>
+<p><strong>Contexte · </strong>K3s · démonstration</p>
+<div class="proof"><b>canary-proof.txt</b><p>http-5xx-ratio Failed [1]
+Traefik returned traffic to the healthy revision after the failed canary.</p><p>SHA-256 · <code>4b6e735fc06f19ce8d314a2a2b87af1b84af97572320b68669839fdae9ef934f</code></p></div>
+</details>
+<details id="preuve-k6-1" class="check" data-state="failed"><summary><span class="tag nope">Échec</span>k6 · Ubuntu VM · Gateway · 20 req/s</summary>
+<p><strong>Objectif · </strong>Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.</p>
+<p><strong>Observé · </strong>5.54 req/s, p95 298.1 ms, erreurs 0.0 %, itérations perdues 507.</p>
+<p><strong>Contexte · </strong>K3s · référence de performance</p>
+<div class="proof"><b>baseline.csv</b><p>5.54 req/s, p95 298.1 ms, erreurs 0.0 %, itérations perdues 507.</p><p>SHA-256 · <code>a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267</code></p></div>
+</details>
+<details id="preuve-k6-2" class="check" data-state="failed"><summary><span class="tag nope">Échec</span>k6 · Ubuntu VM · Backend · 20 req/s</summary>
+<p><strong>Objectif · </strong>Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.</p>
+<p><strong>Observé · </strong>15.85 req/s, p95 34.0 ms, erreurs 0.0 %, itérations perdues 168.</p>
+<p><strong>Contexte · </strong>K3s · référence de performance</p>
+<div class="proof"><b>baseline.csv</b><p>15.85 req/s, p95 34.0 ms, erreurs 0.0 %, itérations perdues 168.</p><p>SHA-256 · <code>a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267</code></p></div>
+</details>
+<details id="preuve-k6-3" class="check" data-state="failed"><summary><span class="tag nope">Échec</span>k6 · Ubuntu VM · Gateway · 50 req/s</summary>
+<p><strong>Objectif · </strong>Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.</p>
+<p><strong>Observé · </strong>49.96 req/s, p95 28.0 ms, erreurs 0.0 %, itérations perdues 2.</p>
+<p><strong>Contexte · </strong>K3s · référence de performance</p>
+<div class="proof"><b>baseline.csv</b><p>49.96 req/s, p95 28.0 ms, erreurs 0.0 %, itérations perdues 2.</p><p>SHA-256 · <code>a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267</code></p></div>
+</details>
+<details id="preuve-k6-4" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>k6 · Windows SSH · Gateway · 20 req/s</summary>
+<p><strong>Objectif · </strong>Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.</p>
+<p><strong>Observé · </strong>20.02 req/s, p95 85.6 ms, erreurs 0.0 %, itérations perdues 0.</p>
+<p><strong>Contexte · </strong>K3s · référence de performance</p>
+<div class="proof"><b>baseline.csv</b><p>20.02 req/s, p95 85.6 ms, erreurs 0.0 %, itérations perdues 0.</p><p>SHA-256 · <code>a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267</code></p></div>
+</details>
+<details id="preuve-k6-5" class="check" data-state="failed"><summary><span class="tag nope">Échec</span>k6 · Windows SSH · Backend · 20 req/s</summary>
+<p><strong>Objectif · </strong>Respecter les seuils de latence, d’erreurs, de contrôles et d’itérations perdues.</p>
+<p><strong>Observé · </strong>17.75 req/s, p95 4999.7 ms, erreurs 7.23 %, itérations perdues 79.</p>
+<p><strong>Contexte · </strong>K3s · référence de performance</p>
+<div class="proof"><b>baseline.csv</b><p>17.75 req/s, p95 4999.7 ms, erreurs 7.23 %, itérations perdues 79.</p><p>SHA-256 · <code>a38853e9f041519d17089496166764160c683f543005a02b6d7a6cd2b123d267</code></p></div>
+</details>
+<details id="preuve-k6-optimization" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Optimisation avant / après</summary>
+<p><strong>Objectif · </strong>Rejouer le même scénario après modification et comparer les médianes par configuration.</p>
+<p><strong>Observé · </strong>Octets reçus par requête (médiane) : 226670 → 7508 (96.7 % en moins). p95 médian : 76.52 → 64.28 ms. Débit médian : 20.01 → 20.01 req/s. Itérations perdues (médiane) : 0 → 0.</p>
+<p><strong>Date · </strong>2026-12-13T17:37:10.792797+00:00</p>
+<p><strong>Contexte · </strong>Compose · passerelle Nginx, backend et base partagés</p>
+<div class="proof"><b>comparison.json</b><p>Octets reçus par requête (médiane) : 226670 → 7508 (96.7 % en moins). p95 médian : 76.52 → 64.28 ms. Débit médian : 20.01 → 20.01 req/s. Itérations perdues (médiane) : 0 → 0.</p><p>SHA-256 · <code>8a4924003e6b7ea7aee3e7555ffd03d7148ec4fe02d5ddce4b676fcbb119b9b8</code></p></div>
+<div class="proof"><b>compression-deployment.log</b><p>Content-Type: application/json
+Vary: Accept-Encoding
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Encoding: gzip</p><p>SHA-256 · <code>3ef7728b9c7aee40d417c3550994160b9347ea43773e93262fe41b81fe171010</code></p></div>
+</details>
+<details id="preuve-pod-recovery" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Remplacement d’un pod backend</summary>
+<p><strong>Objectif · </strong>Observer un nouveau pod Ready puis une réponse HTTP 200.</p>
+<p><strong>Observé · </strong>Pod prêt en 180.892 s. HTTP 200 en 189.480 s. 69 sondes en échec.</p>
+<p><strong>Date · </strong>2026-12-13T07:06:29.038000+00:00</p>
+<p><strong>Durée · </strong>189480 ms</p>
+<p><strong>Contexte · </strong>K3s · gestion-projets-backend</p>
+<div class="proof"><b>pod-proof.txt</b><p>Pod prêt en 180.892 s. HTTP 200 en 189.480 s. 69 sondes en échec.</p><p>SHA-256 · <code>29959129b1258a8af56f2fecf15d89dec1b6dbefaf539064ed3accdbac0b583f</code></p></div>
+</details>
+<details id="preuve-mysql-restore" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Restauration MySQL et contrôle des données</summary>
+<p><strong>Objectif · </strong>Comparer les nombres de lignes et les sommes de contrôle après restauration.</p>
+<p><strong>Observé · </strong>Restauration logique en 4.99 s. Cinq tables de l’application vérifiées. 3 lignes synthétiques restaurées dans un test distinct.</p>
+<p><strong>Date · </strong>2026-12-13T07:05:21+00:00</p>
+<p><strong>Durée · </strong>4990 ms</p>
+<p><strong>Contexte · </strong>MySQL · VM de démonstration</p>
+<div class="proof"><b>mysql-proof.txt</b><p>Restauration logique en 4.99 s. Cinq tables de l’application vérifiées. 3 lignes synthétiques restaurées dans un test distinct.</p><p>SHA-256 · <code>7c5605339ffd08b1490cd5d7e91bc6fd30df5414e99a66e1d5d81e2799e564eb</code></p></div>
+</details>
+<details id="preuve-rolling_mad" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Évaluation · rolling_mad</summary>
+<p><strong>Objectif · </strong>Détecter l’incident réel en rejeu et mesurer les faux épisodes.</p>
+<p><strong>Observé · </strong>Délai VM 14679 ms. 7 faux épisodes sur 1200 sondes synthétiques.</p>
+<p><strong>Contexte · </strong>96810f7b93cb4d3a8e7d820bbdeb4dce</p>
+<div class="proof"><b>summary.json</b><p>Délai VM 14679 ms. 7 faux épisodes sur 1200 sondes synthétiques.</p><p>SHA-256 · <code>ac6daf008ace0572c7b730a4916f87500b6b7b8b1503121e825ca674904cb50a</code></p></div>
+</details>
+<details id="preuve-isolation_forest" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Évaluation · isolation_forest</summary>
+<p><strong>Objectif · </strong>Détecter l’incident réel en rejeu et mesurer les faux épisodes.</p>
+<p><strong>Observé · </strong>Délai VM 1026 ms. 11 faux épisodes sur 1200 sondes synthétiques.</p>
+<p><strong>Contexte · </strong>c87fb7962667495fbf46f33540dec260</p>
+<div class="proof"><b>summary.json</b><p>Délai VM 1026 ms. 11 faux épisodes sur 1200 sondes synthétiques.</p><p>SHA-256 · <code>ac6daf008ace0572c7b730a4916f87500b6b7b8b1503121e825ca674904cb50a</code></p></div>
+</details>
+<details id="preuve-alert-lifecycle" class="check" data-state="passed"><summary><span class="tag yes">Réussi</span>Livraison Alertmanager et repli Ollama</summary>
+<p><strong>Objectif · </strong>Produire un rapport à l’ouverture et à la résolution de la même alerte.</p>
+<p><strong>Observé · </strong>Rapport Ollama à l’ouverture, rapport de secours à la résolution.</p>
+<p><strong>Date · </strong>2026-12-13T16:33:21.542000+00:00</p>
+<p><strong>Contexte · </strong>Prometheus et Alertmanager · test d’intégration local</p>
+<div class="proof"><b>BackendMetricsUnavailable-firing-9db919b1c50d3e0a53ff.json</b><p>Prometheus could not scrape the backend.</p><p>SHA-256 · <code>f2af1a41fd484701fa4200ebda1ae91950ab216f4820e090087e092d61f7039c</code></p></div>
+<div class="proof"><b>BackendMetricsUnavailable-resolved-e28b77550433b45b0ef6.json</b><p>Alertmanager marked BackendMetricsUnavailable resolved.</p><p>SHA-256 · <code>8c67563af7dae06be2d0d7bf32686d9bc2e527824bf8b9fa2778f2d329af37c3</code></p></div>
+</details>
+</div><div id="oral"><h2>Questions individuelles</h2><p>Réponds d’abord sans ouvrir la carte. Puis compare ta réponse.</p>
+<details><summary>Pourquoi Vagrant, VirtualBox et K3s ?</summary><p>VirtualBox exécute la machine virtuelle. Vagrant décrit sa configuration et gère le démarrage et SSH. Ubuntu héberge K3s, une distribution Kubernetes. Un seul nœud permet de tester la reprise des Pods, sans garantir une reprise après perte du nœud.</p></details>
+<details><summary>Quelle différence entre Docker Compose et Kubernetes ?</summary><p>Compose assemble les conteneurs pour les tests et la démo enrichie. Kubernetes maintient un état désiré à l’aide de contrôleurs, de Services et de volumes. Pour cette validation, les trois composants affichés tournent sur K3s.</p></details>
+<details><summary>Pourquoi un Deployment et un StatefulSet ?</summary><p>Les Pods du frontend et du backend sont remplaçables. Le StatefulSet MySQL conserve une identité stable et retrouve son volume persistant. Un PVC Bound prouve l’association à un volume. La sauvegarde et la restauration demandent une preuve distincte.</p></details>
+<details><summary>Pourquoi MySQL affiche-t-il ClusterIP None ?</summary><p>C’est un Service headless. Le DNS retourne directement les adresses des Pods sélectionnés. La connexion JDBC cible gestion-projets-demo-mysql.gestion-projets-demo-data.svc sur le port 3306. Le nom du namespace est nécessaire car le backend et MySQL sont séparés.</p></details>
+<details><summary>Comment exposer l’application sans publier MySQL ?</summary><p>Le navigateur contacte 127.0.0.1:18081. SSH transfère le trafic dans la VM jusqu’à l’adresse ClusterIP du Service frontend, port 80. Nginx sert Angular et relaie les requêtes API à Spring. MySQL reste interne. Le port 18082 local mène au Jenkins de la VM sur 8080.</p></details>
+<details><summary>Pourquoi un Service peut-il exister sans répondre ?</summary><p>Un sélecteur peut ne correspondre à aucun label, un Pod peut être non prêt, ou le port cible peut être incorrect. Comparer les labels, les EndpointSlices, les ports puis les logs. Un Pod Running avec 0/1 ne suffit pas.</p></details>
+<details><summary>Quelle différence entre startup, readiness et liveness ?</summary><p>La startup probe laisse le temps au conteneur de démarrer. La readiness probe décide de son éligibilité au trafic. La liveness probe peut provoquer le redémarrage d’un conteneur bloqué. Ici le backend vérifie la disponibilité via Actuator, sur /actuator/health.</p></details>
+<details><summary>Que font les options Maven et npm ?</summary><p>Le wrapper mvnw sélectionne la version Maven prévue par le projet. -B active le mode non interactif et -ntp masque la progression des transferts. clean retire les anciens résultats. verify exécute le cycle jusqu’aux vérifications configurées. npm ci installe les versions de package-lock.json et échoue si ce fichier ne correspond plus à package.json.</p></details>
+<details><summary>Comment distinguer CI et CD dans ce projet ?</summary><p>Jenkins vérifie le code, lance les tests et produit les artefacts. Helm et Argo CD prennent en charge le déploiement depuis le dépôt GitOps du laboratoire. Le passage du build archivé à la version actuellement déployée n’est pas prouvé de bout en bout. La publication Docker Hub du Jenkinsfile actuel exige main et une option activée.</p></details>
+<details><summary>Pourquoi le Quality Gate a-t-il pu passer avec peu de couverture ?</summary><p>JaCoCo mesure les lignes exécutées par les tests. SonarQube applique les conditions de la porte qualité configurée. Le build nº 9 a couvert 5 lignes sur 70. Son statut PASSED ne garantit donc pas une couverture élevée. Les mesures plus récentes de 69,1 % et 95,7 % viennent de tests séparés des deux services.</p></details>
+<details><summary>À quoi servent les outils de sécurité ?</summary><p>Trivy recherche les vulnérabilités connues dans les images. Syft produit l’inventaire des composants au format CycloneDX. Cosign signe et vérifie une référence d’image. Kyverno applique les politiques d’admission. Une signature ne garantit pas l’absence de vulnérabilités.</p></details>
+<details><summary>Comment expliquer la détection IA ?</summary><p>Dans la démo Compose séparée, deux Isolation Forest surveillent le CPU et le tas JVM. MLflow conserve les modèles candidats. Deux dépassements consécutifs confirment une anomalie. Je compare ensuite le score au taux HTTP 5xx. Le modèle observe et ne déclenche aucun rollback.</p></details>
+<details><summary>Que répondre si le professeur demande les microservices ?</summary><p>La version K3s vérifiée utilise Angular, un backend Spring et MySQL. La branche de développement contient une évolution vers deux services, Organisations et Projets, chacun avec sa base. Cette évolution a été validée sous Compose. Je distingue les deux environnements.</p></details>
+<details><summary>Comment diagnostiquer un échec pendant la démo ?</summary><p>Si la page est inaccessible, vérifier le tunnel et le Service frontend. Si le HTML s’affiche mais pas les données, tester le JSON. Un 502 suggère de vérifier le proxy et le backend. Pour une erreur 500, lire les logs Spring puis vérifier le Service MySQL, le DNS et le volume. Une liste vide [] est une réponse valide.</p></details>
+<details><summary>Diagnostic express dans le terminal Ubuntu</summary>
+<pre>k get pods -n "$app" -o wide
+k describe svc gestion-projets-demo-backend -n "$app"
+k logs -n "$app" deployment/gestion-projets-demo-backend -c backend --tail=25
+k get events -n "$app" --sort-by=.lastTimestamp | tail
+k get pvc -n "$db"</pre>
+<p>Si les journaux contiennent des données sensibles, ne les projette pas. Ne montre pas le contenu des Secrets ou des fichiers .env.</p></details>
+
+<details><summary>Pourquoi utiliser deux bases MySQL ?</summary><p>Chaque service maîtrise ses tables. Les liens passent par identifiants et REST. La contrepartie est la gestion des pannes partielles et des incohérences entre deux écritures.</p></details>
+<details><summary>Une signature suffit-elle à autoriser une image ?</summary><p>Il faut aussi contrôler le registre, le digest, la clé de confiance et les règles d’admission. Une image signée peut contenir une vulnérabilité.</p></details>
+<details><summary>Quelle différence entre Argo CD et Argo Rollouts ?</summary><p>Argo CD rapproche le cluster de Git. Argo Rollouts gère la transition entre révisions et fait évaluer le candidat avant promotion.</p></details>
+<details><summary>Pourquoi ne pas promouvoir si aucune requête ne tombe en erreur ?</summary><p>Avec zéro trafic, le taux d’erreur ne prouve rien. Il faut vérifier le dénominateur. La règle du canary attend au moins 20 requêtes.</p></details>
+<details><summary>Pourquoi k6 peut-il échouer avec zéro erreur HTTP ?</summary><p>Les requêtes effectivement envoyées peuvent toutes réussir alors que le générateur a perdu des itérations ou que le p95 dépasse le seuil.</p></details>
+<details><summary>Le gain de 96,7 % concerne-t-il le temps de réponse ?</summary><p>Il concerne les octets transférés grâce à gzip. Pour la latence, je compare séparément le p95 de 76,52 ms à 64,28 ms.</p></details>
+<details><summary>Quelle différence entre reprise et restauration ?</summary><p>La reprise mesure le retour du service. La restauration vérifie que des données sauvegardées peuvent être réimportées et comparées. Un Pod Ready ne garantit pas à lui seul que les données sont correctes.</p></details>
+<details><summary>Comment éviter d’utiliser les données du futur ?</summary><p>Je sépare chronologiquement entraînement et calibration. Le collecteur ignore les points antérieurs ou égaux à la fin de calibration lors de l’inférence. Une évaluation indépendante sur plusieurs incidents reste nécessaire.</p></details>
+<details><summary>Pourquoi ne pas laisser Ollama réparer le cluster ?</summary><p>Une hypothèse générée peut être fausse. Ici le modèle choisit parmi des actions documentées. Les règles de déploiement sont mesurables et les changements sensibles nécessitent un opérateur.</p></details>
+<details><summary>Pourquoi conserver les échecs dans la fiche ?</summary><p>Ils montrent les limites du système et expliquent les améliorations. Je distingue le résultat d’un exercice historique du statut actuel du service.</p></details>
+</div><section><strong>Conclusion à reformuler</strong><p>« J’ai relié la qualité du code, l’identité des images, la décision de déploiement et la surveillance du service. Je peux montrer où une mauvaise révision est bloquée, comment je vérifie la récupération et ce que le modèle apporte au diagnostic. Mes prochaines validations concernent la livraison complète des microservices sur K3s, la publication signée sur Docker Hub, les notifications Jenkins et l’évaluation des modèles sur davantage d’incidents. »</p></section>
+<footer><a href="#haut">Retour en haut ↑</a>Raghed Selmi · 4Actuariat · Fiche de soutenance et preuves intégrées</footer></main>
+<script>
+const id=x=>document.getElementById(x), all=s=>Array.from(document.querySelectorAll(s));
+const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function filter(){
+ const q=normal(id('search').value.trim());
+ all('.bonus').forEach(b=>b.hidden=!normal(b.textContent).includes(q));
+ all('.chapter').forEach(c=>c.hidden=!c.querySelector('.bonus:not([hidden])'));
+ id('count').textContent=all('.bonus:not([hidden])').length+' / '+all('.bonus').length+' sujets';
+ all('.check').forEach(c=>c.hidden=!!id('filter').value&&c.dataset.state!==id('filter').value);
+}
+function clearSearch(){id('search').value='';filter()}
+id('clear').onclick=clearSearch;
+id('search').oninput=filter;id('filter').onchange=filter;
+id('openall').onclick=()=>{const list=all('.check:not([hidden])'),open=list.some(c=>!c.open);list.forEach(c=>c.open=open);id('openall').textContent=open?'Replier les preuves':'Déplier les preuves'};
+function jump(){
+ const node=id(location.hash.slice(1));if(!node)return;
+ if(node.matches('.chapter'))clearSearch();
+ if(node.matches('.check')){id('filter').value='';filter();node.open=true}
+ all('#menu a').forEach(a=>a.classList.toggle('active',a.hash===location.hash));
+ node.scrollIntoView();
+}
+document.addEventListener('click',e=>{if(e.target.matches('a[href^="#"]')&&e.target.hash===location.hash)jump()});
+window.addEventListener('hashchange',jump);
+let snapshot=[];
+window.onbeforeprint=()=>{snapshot=all('details,[hidden]').map(n=>[n,n.open,n.hidden]);snapshot.forEach(([n])=>{n.hidden=false;if(n.matches('details'))n.open=true})};
+window.onafterprint=()=>snapshot.forEach(([n,o,h])=>{n.hidden=h;if(n.matches('details'))n.open=o});
+filter();jump();
+</script></html>
