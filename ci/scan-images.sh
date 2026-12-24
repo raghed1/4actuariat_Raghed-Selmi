@@ -29,7 +29,7 @@ scan_image() {
     trivy image --cache-dir /cache --timeout 12m --parallel 1 --no-progress \
         --input "/scan/$service.tar" --scanners vuln --pkg-types os \
         --format json > "$scratch/os.json"
-    docker run --rm --network none \
+    docker run --rm --network none -e SYFT_CHECK_FOR_APP_UPDATE=false \
         --mount "type=bind,src=$scratch,dst=/scan,readonly" \
         "$cataloger" scan "docker-archive:/scan/$service.tar" -o cyclonedx-json > "$scratch/sbom.json"
     trivy sbom --cache-dir /cache --timeout 12m --no-progress --scanners vuln \
