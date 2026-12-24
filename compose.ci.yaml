@@ -1,4 +1,21 @@
 services:
+  # Jenkins already ran clean verify and npm run build before this stage.
+  backend:
+    build: !override
+      context: ./backend/target
+      dockerfile: ../../ci/java.Dockerfile
+      args:
+        JAR: backend-*.jar
+  projects:
+    build: !override
+      context: ./services/projects/target
+      dockerfile: ../../../ci/java.Dockerfile
+      args:
+        JAR: projects-service-*.jar
+  frontend:
+    build: !override
+      context: ./frontend
+      dockerfile: ../ci/frontend.Dockerfile
   projects-db:
     healthcheck:
       start_period: 300s
